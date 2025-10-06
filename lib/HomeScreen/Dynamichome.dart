@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 // import 'Bottoms/MarketPage.dart';
 import 'Bottoms/MarketPage.dart';
 import 'Bottoms/PilotPage.dart';
-import 'Bottoms/ProfilePage.dart';
+import 'Bottoms/BuyerProfilePage.dart';
+import 'Bottoms/SellerPage.dart';
+
 import 'Bottoms/RentalsPage.dart';
 import 'Bottoms/homescreen.dart';
 
@@ -27,7 +29,8 @@ class _DynamichomeState extends State<Dynamichome> {
     MarketPage(),   // This will be your market page (from the screenshot)
     PilotPage(),
     RentalsPage(),
-    ProfilePage(),
+    // ProfilePage(),
+    BuyerProfilePage(),
   ];
 
   void _onItemTapped(int index) {

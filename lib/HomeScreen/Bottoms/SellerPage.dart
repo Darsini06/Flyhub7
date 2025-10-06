@@ -1,22 +1,21 @@
+
 import 'package:flutter/material.dart';
 import './admin_login.dart';
-import 'ProfilePage.dart';
-// import './profile_page.dart'; // Seller Profile Page
+import './SellerPage.dart';
+import 'BuyerProfilePage.dart'; // ✅ Import Buyer Profile Page
 
-class BuyerProfilePage extends StatefulWidget {
-  const BuyerProfilePage({super.key});
-
+class ProfilePage extends StatefulWidget {
   @override
-  State<BuyerProfilePage> createState() => _BuyerProfilePageState();
+  State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _BuyerProfilePageState extends State<BuyerProfilePage> {
+class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Buyer Profile'),
-        leading: const Icon(Icons.arrow_back),
+        title: Text('Seller Profile'),
+        leading: Icon(Icons.arrow_back),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 1,
@@ -27,35 +26,35 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
               children: [
                 ElevatedButton(
                   onPressed: () {
-                    // TODO: Add buyer profile edit navigation
+                    // TODO: Add edit profile navigation
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purple,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: EdgeInsets.symmetric(horizontal: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
-                  child: const Text('Edit Profile', style: TextStyle(fontSize: 12)),
+                  child: Text('Edit Profile', style: TextStyle(fontSize: 12)),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 OutlinedButton(
                   onPressed: () {
-                    // Navigate to Seller Profile Page
+                    // ✅ Navigate to Buyer Profile Page
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => ProfilePage()),
+                      MaterialPageRoute(builder: (context) => BuyerProfilePage()),
                     );
                   },
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.purple),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    side: BorderSide(color: Colors.purple),
+                    padding: EdgeInsets.symmetric(horizontal: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
-                  child: const Text(
-                    'Switch to Seller',
+                  child: Text(
+                    'Switch to Buyer',
                     style: TextStyle(
                         fontSize: 12,
                         color: Colors.purple,
@@ -70,48 +69,40 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 20),
-
-            // Profile Info
-            const CircleAvatar(
+            SizedBox(height: 20),
+            CircleAvatar(
               radius: 35,
               backgroundColor: Colors.black,
               child: Text('RK',
                   style: TextStyle(color: Colors.white, fontSize: 22)),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Text('Raj Kumar',
-                    style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 SizedBox(width: 4),
                 Icon(Icons.verified, color: Colors.blue, size: 18),
               ],
             ),
-            const SizedBox(height: 4),
-            Text('Drone Buyer · Chennai, Tamil Nadu',
+            SizedBox(height: 4),
+            Text('Drone Seller · Chennai, Tamil Nadu',
                 style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-
-            const SizedBox(height: 20),
-
-            // Language Option
+            SizedBox(height: 20),
             ListTile(
-              leading: const Icon(Icons.language),
-              title: const Text("Language"),
+              leading: Icon(Icons.language),
+              title: Text("Language"),
               trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.purple,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text("English",
+                child: Text("English",
                     style: TextStyle(color: Colors.white, fontSize: 12)),
               ),
             ),
-
-            // Buyer Dashboard Options
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Container(
@@ -120,30 +111,26 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                     borderRadius: BorderRadius.circular(12)),
                 child: Column(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.all(10.0),
+                    Padding(
+                      padding: const EdgeInsets.all(10.0),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text("Buyer Dashboard",
+                        child: Text("Seller Dashboard",
                             style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
-                    const Divider(height: 1),
-                    buildDashboardRow("My Orders", Icons.shopping_bag_outlined),
-                    buildDashboardRow("Wishlist", Icons.favorite_border),
-                    buildDashboardRow("Cart", Icons.shopping_cart_outlined),
-                    buildDashboardRow("Drone Rentals", Icons.flight_takeoff_outlined),
-                    buildDashboardRow("Purchase History", Icons.history),
-                    buildDashboardRow("Feedback", Icons.feedback_outlined),
-
+                    Divider(height: 1),
+                    buildAddRow("Add Drone (Sell)"),
+                    buildAddRow("Add Drone (Rental)"),
+                    buildAddRow("Add Jobs"),
+                    buildAddRow("Add Service"),
+                    buildAddRow("Add Spare Parts"),
+                    buildAddRow("Add Certifications"),
                   ],
                 ),
               ),
             ),
-
-            const SizedBox(height: 20),
-
-            // Account Settings Section
+            SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
@@ -152,21 +139,19 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                     borderRadius: BorderRadius.circular(12)),
                 child: Column(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.all(10.0),
+                    Padding(
+                      padding: const EdgeInsets.all(10.0),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text("Account Settings",
                             style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     buildSettingsRow("Personal Information"),
                     buildSettingsRow("Payment Methods"),
-                    buildSettingsRow("Notifications", badge: "1"),
+                    buildSettingsRow("Notifications", badge: "2"),
                     buildSettingsRow("Help & Support"),
-
-                    // 🔹 Admin Login navigation
                     buildSettingsRow("Admin Login", onTap: () {
                       Navigator.push(
                         context,
@@ -174,43 +159,29 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                             builder: (context) => AdminLoginPage()),
                       );
                     }),
-
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.purple,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10))),
-                      child: const Text("Logout"),
+                      child: Text("Logout"),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                   ],
                 ),
               ),
             ),
-
-            const SizedBox(height: 20),
-
-            // Footer Links
+            SizedBox(height: 20),
             buildFooterLink(Icons.help_outline, "Help & support"),
-            buildFooterLink(Icons.question_answer, "FAQs"),
-            buildFooterLink(Icons.description, "Terms and Conditions"),
+            buildFooterLink(Icons.question_answer, "FAQS"),
+            buildFooterLink(Icons.description, "Terms and Condition"),
             buildFooterLink(Icons.lock_outline, "Privacy Policy"),
             buildFooterLink(Icons.feedback_outlined, "Send Feedback"),
           ],
         ),
       ),
-    );
-  }
-
-  // Helper Methods
-
-  Widget buildDashboardRow(String label, IconData shopping_bag_outlined) {
-    return ListTile(
-      title: Text(label),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () {},
     );
   }
 
@@ -221,25 +192,23 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
           ? Stack(
         alignment: Alignment.center,
         children: [
-          const Icon(Icons.chevron_right),
+          Icon(Icons.chevron_right),
           Positioned(
             top: 4,
             right: 16,
             child: Container(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(badge,
-                  style:
-                  const TextStyle(color: Colors.white, fontSize: 10)),
+                  style: TextStyle(color: Colors.white, fontSize: 10)),
             ),
           )
         ],
       )
-          : const Icon(Icons.chevron_right),
+          : Icon(Icons.chevron_right),
       onTap: onTap,
     );
   }
@@ -248,8 +217,21 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
     return ListTile(
       leading: Icon(icon),
       title: Text(title),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () {},
+      trailing: Icon(Icons.chevron_right),
+    );
+  }
+
+  Widget buildAddRow(String label) {
+    return ListTile(
+      title: Text(label),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text("Add", style: TextStyle(color: Colors.purple)),
+          SizedBox(width: 5),
+          Icon(Icons.qr_code_scanner, color: Colors.grey),
+        ],
+      ),
     );
   }
 }
