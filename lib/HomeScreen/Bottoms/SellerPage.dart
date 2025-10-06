@@ -23,41 +23,54 @@ class _ProfilePageState extends State<ProfilePage> {
             padding: const EdgeInsets.only(right: 8),
             child: Row(
               children: [
-                ElevatedButton(
+                // Pencil icon for edit profile
+                IconButton(
                   onPressed: () {
-                    // TODO: Add edit profile navigation
+                    // TODO: Add edit profile functionality
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                  child: Text('Edit Profile', style: TextStyle(fontSize: 12)),
+                  icon: Icon(Icons.edit, color: Colors.purple, size: 22),
+                  tooltip: 'Edit Profile',
                 ),
                 SizedBox(width: 8),
-                OutlinedButton(
-                  onPressed: () {
-                    // ✅ Navigate to Buyer Profile Page
+
+                // Switch to Buyer button with icon
+                InkWell(
+                  onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => BuyerProfilePage()),
+                      MaterialPageRoute(
+                          builder: (context) => BuyerProfilePage()),
                     );
                   },
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Colors.purple),
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Colors.purple, Colors.deepPurpleAccent],
+                      ),
                       borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.purple.withOpacity(0.4),
+                          offset: Offset(2, 2),
+                          blurRadius: 4,
+                        )
+                      ],
                     ),
-                  ),
-                  child: Text(
-                    'Switch to Buyer',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.purple,
-                        fontWeight: FontWeight.w500),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.switch_account, color: Colors.white, size: 18),
+                        SizedBox(width: 6),
+                        Text(
+                          'Switch to Buyer',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -80,7 +93,8 @@ class _ProfilePageState extends State<ProfilePage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text('Raj Kumar',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    style:
+                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 SizedBox(width: 4),
                 Icon(Icons.verified, color: Colors.blue, size: 18),
               ],
@@ -177,7 +191,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     buildSettingsRow("Admin Login", onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => AdminLoginPage()),
+                        MaterialPageRoute(
+                            builder: (context) => AdminLoginPage()),
                       );
                     }),
                     SizedBox(height: 10),
