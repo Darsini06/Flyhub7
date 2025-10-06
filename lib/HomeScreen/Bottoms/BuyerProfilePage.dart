@@ -29,36 +29,56 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
             padding: const EdgeInsets.only(right: 8),
             child: Row(
               children: [
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                // Pencil icon for edit profile
+                IconButton(
+                  onPressed: () {
+                    // TODO: Add edit profile functionality
+                  },
+                  icon: const Icon(
+                    Icons.edit,
+                    color: Colors.purple,
+                    size: 20,
                   ),
-                  child: const Text('Edit Profile',
-                      style: TextStyle(fontSize: 12)),
+                  tooltip: 'Edit Profile',
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton(
-                  onPressed: () {
+                // Modern Switch to Seller button
+                GestureDetector(
+                  onTap: () {
                     SellerFormDialog.show(context);
                   },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.purple),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Colors.purple, Colors.deepPurpleAccent],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.purple.withOpacity(0.4),
+                          offset: const Offset(0, 4),
+                          blurRadius: 6,
+                        )
+                      ],
                     ),
-                  ),
-                  child: const Text(
-                    'Switch to Seller',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.purple,
-                        fontWeight: FontWeight.w500),
+                    child: Row(
+                      children: const [
+                        Icon(Icons.switch_account,
+                            color: Colors.white, size: 18),
+                        SizedBox(width: 6),
+                        Text(
+                          'Switch to Seller',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -131,12 +151,10 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                     const Divider(height: 1),
                     buildDashboardRow("My Orders", Icons.shopping_bag_outlined),
                     buildDashboardRow("Wishlist", Icons.favorite_border),
+                    buildDashboardRow("Cart", Icons.shopping_cart_outlined),
                     buildDashboardRow(
-                        "Cart", Icons.shopping_cart_outlined),
-                    buildDashboardRow("Drone Rentals",
-                        Icons.flight_takeoff_outlined),
-                    buildDashboardRow(
-                        "Purchase History", Icons.history),
+                        "Drone Rentals", Icons.flight_takeoff_outlined),
+                    buildDashboardRow("Purchase History", Icons.history),
                     buildDashboardRow("Feedback", Icons.feedback_outlined),
                   ],
                 ),
@@ -183,7 +201,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                     ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purple,
+                          backgroundColor: Colors.white12,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10))),
                       child: const Text("Logout"),
@@ -233,15 +251,15 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
             top: 4,
             right: 16,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 6, vertical: 2),
+              padding:
+              const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(badge,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 10)),
+                  style:
+                  const TextStyle(color: Colors.white, fontSize: 10)),
             ),
           )
         ],
