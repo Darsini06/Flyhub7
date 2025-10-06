@@ -1,0 +1,29 @@
+// src/App.js
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+ import Layout from "./components/Layout";
+import Dashboard from "./components/Dashboard";
+import Users from "./pages/Users";
+import Reports from "./pages/Reports";
+import Parts from "./pages/Parts";
+import Accessories from "./pages/Accessories";
+import Rejected from "./pages/Rejected";
+import Settings from "./pages/Settings";
+import "./App.css";
+
+export default function App() {
+  return (
+    <Router>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/users" element={<Users />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/parts" element={<Parts />} />
+          <Route path="/accessories" element={<Accessories />} />
+          <Route path="/rejected" element={<Rejected />} />
+          <Route path="/settings" element={<Settings />} />
+        </Routes>
+      </Layout>
+    </Router>
+  );
+}
