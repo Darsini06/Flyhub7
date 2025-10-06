@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import './admin_login.dart';
 import './SellerPage.dart';
@@ -90,6 +89,8 @@ class _ProfilePageState extends State<ProfilePage> {
             Text('Drone Seller · Chennai, Tamil Nadu',
                 style: TextStyle(fontSize: 12, color: Colors.grey[700])),
             SizedBox(height: 20),
+
+            // Language Row
             ListTile(
               leading: Icon(Icons.language),
               title: Text("Language"),
@@ -103,6 +104,24 @@ class _ProfilePageState extends State<ProfilePage> {
                     style: TextStyle(color: Colors.white, fontSize: 12)),
               ),
             ),
+
+            // Sold Products
+            ListTile(
+              leading: Icon(Icons.shopping_cart),
+              title: Text("Sold Products"),
+              trailing: Icon(Icons.chevron_right),
+            ),
+
+            // Rejected Products
+            ListTile(
+              leading: Icon(Icons.cancel),
+              title: Text("Rejected Products"),
+              trailing: Icon(Icons.chevron_right),
+            ),
+
+            SizedBox(height: 20),
+
+            // Seller Dashboard Section
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Container(
@@ -130,7 +149,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
+
             SizedBox(height: 20),
+
+            // Account Settings Section
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
@@ -155,8 +177,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     buildSettingsRow("Admin Login", onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                            builder: (context) => AdminLoginPage()),
+                        MaterialPageRoute(builder: (context) => AdminLoginPage()),
                       );
                     }),
                     SizedBox(height: 10),
@@ -173,6 +194,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
+
             SizedBox(height: 20),
             buildFooterLink(Icons.help_outline, "Help & support"),
             buildFooterLink(Icons.question_answer, "FAQS"),

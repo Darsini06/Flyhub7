@@ -256,7 +256,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import './admin_login.dart';
 import './SellerPage.dart';
- // Seller Profile Page
+// Seller Profile Page
 
 class BuyerProfilePage extends StatefulWidget {
   const BuyerProfilePage({super.key});
