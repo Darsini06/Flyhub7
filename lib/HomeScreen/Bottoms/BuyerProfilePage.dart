@@ -516,6 +516,8 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
     final _formKey = GlobalKey<FormState>();
     final nameController = TextEditingController();
     final companyController = TextEditingController();
+    final PhoneController = TextEditingController();
+    final AddressController = TextEditingController();
     final gstController = TextEditingController();
     final panController = TextEditingController();
     XFile? photo;
@@ -543,6 +545,21 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                     const InputDecoration(labelText: 'Company Name'),
                     validator: (value) =>
                     value!.isEmpty ? 'Enter company name' : null,
+                  ),
+
+                  TextFormField(
+                    controller: PhoneController,
+                    decoration:
+                    const InputDecoration(labelText: 'Phone Number'),
+                    validator: (value) =>
+                    value!.isEmpty ? 'Enter phone number' : null,
+                  ),
+                  TextFormField(
+                    controller: AddressController,
+                    decoration:
+                    const InputDecoration(labelText: 'Address'),
+                    validator: (value) =>
+                    value!.isEmpty ? 'Enter Address' : null,
                   ),
                   TextFormField(
                     controller: gstController,
