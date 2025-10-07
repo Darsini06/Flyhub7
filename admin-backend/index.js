@@ -10,6 +10,12 @@
  import { partTypeDefs } from "./schema/parts.schema.js"; // Part typeDefs
  import { partResolvers } from "./resolvers/parts.resolver.js"; // Part resolvers
 
+ import { accessoryTypeDefs  } from "./schema/accessories.schema.js"; // accessories typeDefs
+  import { accessoryResolvers } from "./resolvers/accessories.resolver.js"; // accessories resolvers
+
+   import { sellerTypeDefs   } from "./schema/seller.schema.js"; //seller typeDefs
+    import { sellerResolvers } from "./resolvers/seller.resolver.js"; // seller resolvers
+
  dotenv.config();
 
  const PORT = process.env.PORT || 4000;
@@ -28,8 +34,8 @@
 
      // Apollo Server
      const server = new ApolloServer({
-       typeDefs: [droneTypeDefs,partTypeDefs],
-       resolvers: [droneResolvers,partResolvers],
+       typeDefs: [droneTypeDefs,partTypeDefs,accessoryTypeDefs,sellerTypeDefs],
+       resolvers: [droneResolvers,partResolvers,accessoryResolvers,sellerResolvers],
 
      });
 

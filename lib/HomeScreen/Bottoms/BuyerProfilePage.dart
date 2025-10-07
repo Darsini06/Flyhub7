@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:file_picker/file_picker.dart';
 import './admin_login.dart';
 import 'SellerFormDialog.dart';
 import './SellerPage.dart';
@@ -13,7 +12,7 @@ class BuyerProfilePage extends StatefulWidget {
 }
 
 class _BuyerProfilePageState extends State<BuyerProfilePage> {
-  XFile? selectedPhoto; // For profile photo upload
+  XFile? selectedPhoto; // Profile photo (optional)
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +44,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                 // Modern Switch to Seller button
                 GestureDetector(
                   onTap: () {
+                    // Open Seller Form Dialog
                     SellerFormDialog.show(context);
                   },
                   child: Container(
