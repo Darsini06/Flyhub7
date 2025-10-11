@@ -1,274 +1,397 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import './admin_login.dart';
-import './SellerPage.dart';
-import 'BuyerProfilePage.dart'; // ✅ Import Buyer Profile Page
+import 'package:flyhub/Help_Support_Page.dart';
+import 'package:flyhub/HomeScreen/ProfilePage/BuyerProfilePage.dart';
+import 'package:flyhub/PrivacyPolicy.dart';
+import 'package:flyhub/Terms_Conditions.dart';
+import 'SellerPersonalDetail.dart';
+import '../../SellerDetails/Sold_Product_Page.dart';
+import '../../SellerDetails/Rejected_Products_Page.dart';
+import '../../SellerDetails/Pending_Products_Page.dart';
+import '../../SellerDetails/Approval_Products_Page.dart';
+import '../../SellerDetails/Return_Products_Page.dart';
+import '../../SellerDetails/add_drone_form.dart';
+import '../../SellerDetails/add_spare_parts.dart';
+import '../../SellerDetails/add_accessories_form.dart';
+import '../../SellerDetails/add_service_form.dart';
+import '../../SellerDetails/add_hire_pilots_form.dart';
+import '../../SellerDetails/drone_rental_form.dart';
+import '../../SellerDetails/add_job_form.dart';
+import '../../feedback_form.dart';
+
+
+// Placeholder HomePage (replace with your actual Home Page)
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Home Page'),
+        backgroundColor: const Color(0xFF1A0A5B),
+      ),
+      body: const Center(child: Text('Welcome to Home Page')),
+    );
+  }
+}
 
 class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
+
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  bool notificationsEnabled = true;
+  final Color primaryColor = const Color(0xFF1A0A5B);
+
+  // Seller details map
+  Map<String, String> sellerData = {
+    'name': 'Raj Kumar',
+    'company': 'FlyHubs',
+    'location': 'Chennai, Tamil Nadu',
+    'role': 'Drone Seller',
+    'profileImage': '',
+    'sellerId': 'FLYHUBS001',
+  };
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Seller Profile'),
-        leading: Icon(Icons.arrow_back),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        title: const Text('Seller Profile'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            // Navigate to Home Page
+            Navigator.pushReplacement(
+                context, MaterialPageRoute(builder: (_) => const HomePage()));
+          },
+        ),
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
         elevation: 1,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Row(
-              children: [
-                // Pencil icon for edit profile
-                IconButton(
-                  onPressed: () {
-                    // TODO: Add edit profile functionality
-                  },
-                  icon: Icon(Icons.edit, color: Colors.purple, size: 22),
-                  tooltip: 'Edit Profile',
-                ),
-                SizedBox(width: 8),
-
-                // Switch to Buyer button with icon
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => BuyerProfilePage()),
-                    );
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.purple, Colors.deepPurpleAccent],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.purple.withOpacity(0.4),
-                          offset: Offset(2, 2),
-                          blurRadius: 4,
-                        )
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.switch_account, color: Colors.white, size: 18),
-                        SizedBox(width: 6),
-                        Text(
-                          'Switch to Buyer',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ],
+          InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) =>  BuyerProfilePage()),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: primaryColor,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: const [
+                  Icon(Icons.switch_account, color: Colors.white, size: 18),
+                  SizedBox(width: 6),
+                  Text(
+                    'Switch to Buyer',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
       ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
           children: [
-            SizedBox(height: 20),
-            CircleAvatar(
-              radius: 35,
-              backgroundColor: Colors.black,
-              child: Text('RK',
-                  style: TextStyle(color: Colors.white, fontSize: 22)),
+            // ================= PROFILE HEADER =================
+            Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                CircleAvatar(
+                  radius: 45,
+                  backgroundColor: primaryColor,
+                  backgroundImage: sellerData['profileImage']!.isNotEmpty
+                      ? FileImage(File(sellerData['profileImage']!))
+                      : null,
+                  child: sellerData['profileImage']!.isEmpty
+                      ? Text(
+                    sellerData['name']!.isNotEmpty
+                        ? sellerData['name']![0].toUpperCase()
+                        : 'RK',
+                    style: const TextStyle(color: Colors.white, fontSize: 22),
+                  )
+                      : null,
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 4,
+                  child: GestureDetector(
+                    onTap: () async {
+                      // Navigate to edit details page
+                      final updatedData = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SellerPersonalDetailPage(
+                            existingData: sellerData,
+                          ),
+                        ),
+                      );
+                      if (updatedData != null && updatedData is Map<String, String>) {
+                        setState(() {
+                          sellerData = updatedData; // Update profile details
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 3,
+                          )
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.edit,
+                        color: primaryColor,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: 10),
+
+            const SizedBox(height: 10),
+
+            // Name + Verified Badge
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Raj Kumar',
-                    style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                SizedBox(width: 4),
-                Icon(Icons.verified, color: Colors.blue, size: 18),
+                Text(
+                  sellerData['name'] ?? 'Raj Kumar',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(width: 5),
+                Icon(Icons.verified, color: primaryColor, size: 18),
               ],
             ),
-            SizedBox(height: 4),
-            Text('Drone Seller · Chennai, Tamil Nadu',
-                style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-            SizedBox(height: 20),
 
-            // Language Row
-            ListTile(
-              leading: Icon(Icons.language),
-              title: Text("Language"),
-              trailing: Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.purple,
-                  borderRadius: BorderRadius.circular(12),
+            const SizedBox(height: 4),
+            Text(
+              'Seller ID: ${sellerData['sellerId'] ?? 'FLYHUBS001'}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+
+            const SizedBox(height: 4),
+            Text(
+              '${sellerData['role'] ?? 'Drone Seller'} · ${sellerData['location'] ?? 'Chennai, Tamil Nadu'}',
+              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+            ),
+
+            const SizedBox(height: 25),
+            _buildSectionTitle("Product Status"),
+            const Divider(),
+
+            buildListTile(
+              context,
+              icon: Icons.shopping_cart_outlined,
+              title: "Sold Products",
+              page: const SoldProductsPage(),
+            ),
+            buildListTile(
+              context,
+              icon: Icons.cancel_outlined,
+              title: "Rejected Products",
+              page: const RejectedProductsPage(),
+            ),
+            buildListTile(
+              context,
+              icon: Icons.pending_actions_outlined,
+              title: "Pending Products",
+              page: const PendingProductsPage(),
+            ),
+            buildListTile(
+              context,
+              icon: Icons.verified_outlined,
+              title: "Approval Products",
+              page: const ApprovalProductsPage(),
+            ),
+            buildListTile(
+              context,
+              icon: Icons.keyboard_return_outlined,
+              title: "Return Products",
+              page: const ReturnedProductsPage(),
+            ),
+
+            const SizedBox(height: 25),
+            _buildSectionTitle("Seller Dashboard"),
+            const Divider(),
+
+            buildAddRow("Add Drone (Sell)", context, openAddDroneForm: true),
+            buildAddRow("Add Drone (Rental)", context, openAddDroneRentalForm: true),
+            buildAddRow("Add Jobs", context, openAddJobsForm: true),
+            buildAddRow("Add Hire Pilots", context, openAddHirePilotsForm: true),
+            buildAddRow("Add Service", context, openAddServiceForm: true),
+            buildAddRow("Add Spare Parts", context, openAddSpareForm: true),
+            buildAddRow("Add Accessories", context, openAddAccessoryForm: true),
+
+            const SizedBox(height: 25),
+            _buildSectionTitle("Account Settings"),
+            const Divider(),
+
+            buildSettingsRow(
+              Icons.notifications_none_outlined,
+              "Notifications",
+              trailing: Transform.scale(
+                scale: 0.8,
+                child: Switch(
+                  value: notificationsEnabled,
+                  activeColor: primaryColor,
+                  onChanged: (value) {
+                    setState(() {
+                      notificationsEnabled = value;
+                    });
+                  },
                 ),
-                child: Text("English",
-                    style: TextStyle(color: Colors.white, fontSize: 12)),
               ),
             ),
+            buildSettingsRow(Icons.help_outline, "Help & Support", onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => HelpAndSupportPage()),
+              );
+            }),
+            buildSettingsRow(Icons.description_outlined, "Terms and Conditions", onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const TermsAndConditionsPage()),
+              );
+            }),
+            buildSettingsRow(Icons.privacy_tip_outlined, "Privacy Policy", onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) =>  PrivacyPolicyPage()),
+              );
+            }),
+            buildSettingsRow(Icons.feedback_outlined, "Send Feedback", onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) =>  FeedbackFormPage()),
+              );
+            }),
 
-            // Sold Products
-            ListTile(
-              leading: Icon(Icons.shopping_cart),
-              title: Text("Sold Products"),
-              trailing: Icon(Icons.chevron_right),
-            ),
-
-            // Rejected Products
-            ListTile(
-              leading: Icon(Icons.cancel),
-              title: Text("Rejected Products"),
-              trailing: Icon(Icons.chevron_right),
-            ),
-
-            SizedBox(height: 20),
-
-            // Seller Dashboard Section
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Container(
-                decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(12)),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(10.0),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text("Seller Dashboard",
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    Divider(height: 1),
-                    buildAddRow("Add Drone (Sell)"),
-                    buildAddRow("Add Drone (Rental)"),
-                    buildAddRow("Add Jobs"),
-                    buildAddRow("Add Service"),
-                    buildAddRow("Add Spare Parts"),
-                    buildAddRow("Add Certifications"),
-                  ],
-                ),
-              ),
-            ),
-
-            SizedBox(height: 20),
-
-            // Account Settings Section
+            const SizedBox(height: 25),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(12)),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(10.0),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text("Account Settings",
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    Divider(height: 1),
-                    buildSettingsRow("Personal Information"),
-                    buildSettingsRow("Payment Methods"),
-                    buildSettingsRow("Notifications", badge: "2"),
-                    buildSettingsRow("Help & Support"),
-                    buildSettingsRow("Admin Login", onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => AdminLoginPage()),
-                      );
-                    }),
-                    SizedBox(height: 10),
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purple,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10))),
-                      child: Text("Logout"),
-                    ),
-                    SizedBox(height: 10),
-                  ],
+              child: ElevatedButton.icon(
+                onPressed: () {},
+                icon: const Icon(Icons.logout, color: Colors.white, size: 18),
+                label: const Text(
+                  "Logout",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      fontSize: 14),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  minimumSize: const Size(double.infinity, 45),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ),
-
-            SizedBox(height: 20),
-            buildFooterLink(Icons.help_outline, "Help & support"),
-            buildFooterLink(Icons.question_answer, "FAQS"),
-            buildFooterLink(Icons.description, "Terms and Condition"),
-            buildFooterLink(Icons.lock_outline, "Privacy Policy"),
-            buildFooterLink(Icons.feedback_outlined, "Send Feedback"),
+            const SizedBox(height: 12),
+            const Text(
+              "Version 1.0.0",
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
 
-  Widget buildSettingsRow(String label, {String? badge, VoidCallback? onTap}) {
-    return ListTile(
-      title: Text(label),
-      trailing: badge != null
-          ? Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(Icons.chevron_right),
-          Positioned(
-            top: 4,
-            right: 16,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(badge,
-                  style: TextStyle(color: Colors.white, fontSize: 10)),
-            ),
-          )
-        ],
-      )
-          : Icon(Icons.chevron_right),
-      onTap: onTap,
-    );
-  }
+  // =================== REUSABLE WIDGETS ===================
 
-  Widget buildFooterLink(IconData icon, String title) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      trailing: Icon(Icons.chevron_right),
-    );
-  }
-
-  Widget buildAddRow(String label) {
-    return ListTile(
-      title: Text(label),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text("Add", style: TextStyle(color: Colors.purple)),
-          SizedBox(width: 5),
-          Icon(Icons.qr_code_scanner, color: Colors.grey),
-        ],
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
       ),
+    );
+  }
+
+  Widget buildListTile(BuildContext context,
+      {required IconData icon, required String title, required Widget page}) {
+    return ListTile(
+      leading: Icon(icon, color: primaryColor),
+      title: Text(title),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)),
+    );
+  }
+
+  Widget buildAddRow(
+      String title,
+      BuildContext context, {
+        bool openAddDroneForm = false,
+        bool openAddSpareForm = false,
+        bool openAddAccessoryForm = false,
+        bool openAddServiceForm = false,
+        bool openAddHirePilotsForm = false,
+        bool openAddDroneRentalForm = false,
+        bool openAddJobsForm = false,
+      }) {
+    return ListTile(
+      leading: Icon(Icons.add_circle_outline, color: primaryColor),
+      title: Text(title),
+      onTap: () {
+        if (openAddDroneForm) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddDroneForm()));
+        } else if (openAddSpareForm) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddSparePartForm()));
+        } else if (openAddDroneRentalForm) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddDroneRentalForm()));
+        } else if (openAddAccessoryForm) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) =>  AddAccessoryForm()),
+          );
+        } else if (openAddHirePilotsForm) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) =>  AddHirePilotForm()));
+        } else if (openAddJobsForm) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddJobForm()));
+        } else if (openAddServiceForm) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddServiceForm()));
+        }
+      },
+    );
+  }
+
+  Widget buildSettingsRow(IconData icon, String label,
+      {Widget? trailing, VoidCallback? onTap}) {
+    return ListTile(
+      leading: Icon(icon, color: primaryColor),
+      title: Text(label),
+      trailing: trailing,
+      onTap: onTap,
     );
   }
 }
