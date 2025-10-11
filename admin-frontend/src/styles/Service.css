@@ -1,0 +1,109 @@
+/* Page.css */
+
+/* General page styling */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f9f9f9;
+  color: #333;
+}
+
+/* Dashboard title */
+.page h2 {
+  text-align: center;
+  color: #6a1b9a;
+  margin-bottom: 30px;
+  font-size: 28px;
+}
+
+/* Container for all service cards */
+.service-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+/* Individual service card */
+.service-card {
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  padding: 15px;
+}
+
+/* Hover effect for cards */
+.service-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Service image */
+.service-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+/* Service title */
+.service-card h3 {
+  color: #7f1dba;
+  margin-bottom: 10px;
+}
+
+/* Paragraphs inside card */
+.service-card p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+/* Actions container for buttons */
+.actions {
+  margin-top: 15px;
+  display: flex;
+  gap: 10px;
+}
+
+/* Approve and Reject buttons */
+.actions button {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Approve button */
+.actions button:first-child {
+  background-color: #4caf50;
+  color: #fff;
+}
+
+.actions button:first-child:hover {
+  background-color: #45a049;
+}
+
+/* Reject button */
+.actions button:last-child {
+  background-color: #f44336;
+  color: #fff;
+}
+
+.actions button:last-child:hover {
+  background-color: #d32f2f;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .service-cards {
+    grid-template-columns: 1fr;
+  }
+}

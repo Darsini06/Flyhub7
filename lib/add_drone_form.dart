@@ -21,9 +21,8 @@ class _AddDroneFormState extends State<AddDroneForm> {
   bool _isSubmitting = false;
   final picker = ImagePicker();
 
-  // 🔗 Your GraphQL backend URL
   final String graphqlUrl = "http://192.168.1.110:5001/graphql";
-  // 📸 Pick image from gallery
+
   Future<void> _pickImage() async {
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
@@ -33,7 +32,6 @@ class _AddDroneFormState extends State<AddDroneForm> {
     }
   }
 
-  // 🚀 Submit drone form
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
@@ -45,11 +43,9 @@ class _AddDroneFormState extends State<AddDroneForm> {
       cache: GraphQLCache(store: InMemoryStore()),
     );
 
-    // 🔹 Use a placeholder image URL for now
     final String imageUrl =
         "https://via.placeholder.com/300x200.png?text=${Uri.encodeComponent(name)}";
 
-    // 🔹 GraphQL mutation using input object
     final mutation = gql("""
       mutation CreateDrone(\$input: DroneInput!) {
         createDrone(input: \$input) {
@@ -85,19 +81,19 @@ class _AddDroneFormState extends State<AddDroneForm> {
       if (result.hasException) {
         final errorMsg = result.exception!.graphqlErrors.isNotEmpty
             ? result.exception!.graphqlErrors.first.message
-            : "Network error or invalid mutation name";
+            : "Network error or invalid mutation";
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error: $errorMsg"),
-            backgroundColor: Colors.red,
+            backgroundColor: Colors.redAccent,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text("✅ Drone submitted successfully!"),
-            backgroundColor: Colors.green,
+            backgroundColor: Color(0xFF7F1DBA),
           ),
         );
         Navigator.pop(context);
@@ -106,7 +102,7 @@ class _AddDroneFormState extends State<AddDroneForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Unexpected Error: $e"),
-          backgroundColor: Colors.red,
+          backgroundColor: Colors.redAccent,
         ),
       );
     } finally {
@@ -117,75 +113,124 @@ class _AddDroneFormState extends State<AddDroneForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white, // ✅ Light theme
       appBar: AppBar(
-        title: Text("Add Drone for Sale"),
-        backgroundColor: Colors.purple,
-        foregroundColor: Colors.white,
+        title: const Text(
+          "Add Drone for Sale",
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        backgroundColor: const Color(0xFF7F1DBA),
+        centerTitle: true,
+        elevation: 2,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Form(
           key: _formKey,
           child: Column(
             children: [
-              // 🖼 Image picker section
+              // 🖼 Image picker
               GestureDetector(
                 onTap: _pickImage,
                 child: Container(
-                  height: 160,
+                  height: 180,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(12),
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade300, width: 1.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.2),
+                        blurRadius: 6,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: imageFile == null
                       ? Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.image, size: 50, color: Colors.grey),
-                              SizedBox(height: 8),
-                              Text("Tap to upload image"),
+                            children: const [
+                              Icon(
+                                Icons.image,
+                                size: 60,
+                                color: Color(0xFF7F1DBA),
+                              ),
+                              SizedBox(height: 10),
+                              Text(
+                                "Tap to upload image",
+                                style: TextStyle(
+                                  color: Color(0xFF7F1DBA),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ],
                           ),
                         )
                       : ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                           child: Image.file(imageFile!, fit: BoxFit.cover),
                         ),
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-              // 📋 Form fields
-              _buildTextField("Drone Name", onSaved: (v) => name = v!),
-              _buildTextField("Brand", onSaved: (v) => brand = v!),
-              _buildTextField("UIN Number", onSaved: (v) => uin = v!),
+              // Input fields
+              _buildTextField(
+                "Drone Name",
+                icon: Icons.text_fields,
+                onSaved: (v) => name = v!,
+              ),
+              _buildTextField(
+                "Brand",
+                icon: Icons.branding_watermark,
+                onSaved: (v) => brand = v!,
+              ),
+              _buildTextField(
+                "UIN Number",
+                icon: Icons.confirmation_number,
+                onSaved: (v) => uin = v!,
+              ),
               _buildTextField(
                 "Price (₹)",
+                icon: Icons.attach_money,
                 keyboardType: TextInputType.number,
                 onSaved: (v) => price = double.tryParse(v!),
               ),
               _buildTextField(
                 "Description",
+                icon: Icons.description,
                 onSaved: (v) => description = v!,
                 maxLines: 3,
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 30),
 
-              // 🚀 Submit button
-              ElevatedButton(
-                onPressed: _isSubmitting ? null : _submitForm,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purple,
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              // Submit button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isSubmitting ? null : _submitForm,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    backgroundColor: const Color(0xFF7F1DBA),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 3,
                   ),
+                  child: _isSubmitting
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          "Submit",
+                          style: TextStyle(
+                            fontSize: 18,
+                            letterSpacing: 0.5,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
-                child: _isSubmitting
-                    ? CircularProgressIndicator(color: Colors.white)
-                    : Text("Submit", style: TextStyle(fontSize: 16)),
               ),
             ],
           ),
@@ -194,19 +239,33 @@ class _AddDroneFormState extends State<AddDroneForm> {
     );
   }
 
-  // 🧱 Helper to build text fields
+  // Reusable light-themed text field
   Widget _buildTextField(
     String label, {
     required FormFieldSetter<String> onSaved,
     TextInputType keyboardType = TextInputType.text,
     int maxLines = 1,
+    IconData? icon,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: TextFormField(
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+          prefixIcon: icon != null
+              ? Icon(icon, color: Color(0xFF7F1DBA))
+              : null,
+          labelStyle: const TextStyle(color: Color(0xFF7F1DBA)),
+          filled: true,
+          fillColor: Colors.grey[100],
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF7F1DBA), width: 2),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
+          ),
         ),
         validator: (v) => v == null || v.isEmpty ? 'Please enter $label' : null,
         onSaved: onSaved,

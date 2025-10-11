@@ -16,9 +16,17 @@ import { partResolvers } from "./resolvers/parts.resolver.js";
 import { accessoryTypeDefs } from "./schema/accessories.schema.js";
 import { accessoryResolvers } from "./resolvers/accessories.resolver.js";
 
-// Seller/User auth modules
+// Seller/User modules
 import { sellerTypeDefs } from "./schema/seller.schema.js";
-import { sellerResolvers } from "./resolvers/seller.resolver.js"; // ✅ Named import
+import { sellerResolvers } from "./resolvers/seller.resolver.js";
+
+// Rental/Service modules
+import { serviceTypeDefs } from "./schema/service.schema.js";
+import { serviceResolvers } from "./resolvers/service.resolver.js";
+
+// Rental modules
+import { rentalTypeDefs } from "./schema/rental.schema.js";
+import { rentalResolvers } from "./resolvers/rental.resolver.js";
 
 dotenv.config();
 
@@ -29,7 +37,10 @@ const startServer = async () => {
     const app = express();
 
     // Middleware
-    app.use(cors());
+    app.use(cors({
+      origin: "*",   // or "http://localhost:3000" for security
+      credentials: true,
+    }));
     app.use(express.json());
     app.use("/uploads", express.static("uploads"));
 
@@ -37,20 +48,25 @@ const startServer = async () => {
     await connectDB();
 
     // Apollo Server
-    const server = new ApolloServer({
-      typeDefs: [
-        droneTypeDefs,
-        partTypeDefs,
-        accessoryTypeDefs,
-        sellerTypeDefs, // ✅ user auth typeDefs
-      ],
-      resolvers: [
-        droneResolvers,
-        partResolvers,
-        accessoryResolvers,
-        sellerResolvers, // ✅ use the named export
-      ],
-    });
+   const server = new ApolloServer({
+     typeDefs: [
+       droneTypeDefs,
+       partTypeDefs,
+       accessoryTypeDefs,
+       sellerTypeDefs,
+       serviceTypeDefs,
+       rentalTypeDefs, // ✅ Add rentals here
+     ],
+     resolvers: [
+       droneResolvers,
+       partResolvers,
+       accessoryResolvers,
+       sellerResolvers,
+       serviceResolvers,
+       rentalResolvers, // ✅ Add rentals here
+     ],
+   });
+
 
     await server.start();
     server.applyMiddleware({ app, path: "/graphql" });

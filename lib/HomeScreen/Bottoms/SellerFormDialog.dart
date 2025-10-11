@@ -1,38 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:graphql_flutter/graphql_flutter.dart';
 import './SellerPage.dart';
 
 class SellerFormDialog {
-  static void show(BuildContext context) {
+  static final String backendUrl = "http://192.168.1.110:5001/graphql";
+
+  static void show(BuildContext context) async {
+    await initHiveForFlutter(); // Required for GraphQL caching
+
     final _formKey = GlobalKey<FormState>();
 
-    // Login controllers
+    // Controllers
     final loginEmailController = TextEditingController();
     final loginPasswordController = TextEditingController();
-
-    // Registration controllers
     final nameController = TextEditingController();
     final phoneController = TextEditingController();
     final emailController = TextEditingController();
     final addressController = TextEditingController();
-
-    // Bank controllers
-    final bankNameController1 = TextEditingController();
-    final accountNumberController1 = TextEditingController();
-    final ifscController1 = TextEditingController();
-
-    final bankNameController2 = TextEditingController();
-    final accountNumberController2 = TextEditingController();
-    final ifscController2 = TextEditingController();
-
-    // Company controllers
+    final bankNameController = TextEditingController();
+    final accountNumberController = TextEditingController();
+    final ifscController = TextEditingController();
     final companyNameController = TextEditingController();
     final gstController = TextEditingController();
     final panController = TextEditingController();
     final shippingAddressController = TextEditingController();
 
-    bool isLogin = true; // 🔹 Toggle between login & register
-    bool showFirstBank = true; // 🔹 Control first bank visibility
+    bool isLogin = true;
     int currentStep = 0;
+
+    final HttpLink httpLink = HttpLink(backendUrl);
+
+    final GraphQLClient client = GraphQLClient(
+      link: httpLink,
+      cache: GraphQLCache(store: HiveStore()),
+    );
 
     showDialog(
       context: context,
@@ -59,51 +60,98 @@ class SellerFormDialog {
                   keyboardType: TextInputType.emailAddress,
                 ),
                 buildStyledPasswordField(loginPasswordController, "Password"),
-                const SizedBox(height: 10),
-                Center(
-                  child: TextButton(
-                    onPressed: () {
-                      setState(() => isLogin = false);
-                    },
-                    child: const Text(
-                      "New Seller? Register Here",
-                      style: TextStyle(color: Colors.deepPurple),
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 20),
                 Center(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepPurple,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 40,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
                     ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Login Successful!")),
-                      );
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => ProfilePage()),
-                      );
+                    onPressed: () async {
+                      try {
+                        const String query = '''
+                        query {
+                          getSellers {
+                            email
+                            status
+                          }
+                        }
+                        ''';
+
+                        final result = await client.query(
+                          QueryOptions(document: gql(query)),
+                        );
+
+                        if (result.hasException) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text("❌ ${result.exception}")),
+                          );
+                          return;
+                        }
+
+                        final sellers = result.data?['getSellers'] ?? [];
+                        final seller = sellers.firstWhere(
+                          (s) =>
+                              s['email'] ==
+                              loginEmailController.text.trim().toLowerCase(),
+                          orElse: () => null,
+                        );
+
+                        if (seller != null) {
+                          if (seller['status'] == 'pending') {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  "⚠️ Your registration is pending approval.",
+                                ),
+                              ),
+                            );
+                            return;
+                          } else if (seller['status'] == 'rejected') {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  "❌ Your registration was rejected.",
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => SellerPage()),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("⚠️ Seller not found."),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text("❌ $e")));
+                      }
                     },
                     child: const Text(
                       "Login",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                      style: TextStyle(color: Colors.white),
                     ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => isLogin = false),
+                  child: const Text(
+                    "New Seller? Register Here",
+                    style: TextStyle(color: Colors.deepPurple),
                   ),
                 ),
               ],
             );
 
-            // ---------------- REGISTRATION PAGES ----------------
+            // ---------------- REGISTRATION STEPS ----------------
             final List<Widget> registerSteps = [
               // Step 1: Personal
               Column(
@@ -117,7 +165,6 @@ class SellerFormDialog {
                       color: Colors.deepPurple,
                     ),
                   ),
-                  const SizedBox(height: 15),
                   buildStyledTextField(nameController, "Full Name"),
                   buildStyledTextField(
                     phoneController,
@@ -132,8 +179,7 @@ class SellerFormDialog {
                   buildStyledTextField(addressController, "Address"),
                 ],
               ),
-
-              // Step 2: Bank Details
+              // Step 2: Bank
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -145,32 +191,15 @@ class SellerFormDialog {
                       color: Colors.deepPurple,
                     ),
                   ),
-                  const SizedBox(height: 15),
-
-                  // 🔹 First Bank Details (conditionally shown)
-                  if (showFirstBank) ...[
-                    buildStyledTextField(bankNameController1, "Bank Name"),
-                    buildStyledAccountField(
-                      controller: accountNumberController1,
-                      label: "Account Number",
-                      obscure: true, // first typing hidden
-                    ),
-                    buildStyledTextField(ifscController1, "IFSC Code"),
-                    const SizedBox(height: 10),
-                  ],
-
-                  // 🔹 Second Bank Details (always visible)
-                  buildStyledTextField(bankNameController2, "Bank Name"),
-                  buildStyledAccountField(
-                    controller: accountNumberController2,
-                    label: "Account Number",
-                    obscure: false, // always visible
+                  buildStyledTextField(bankNameController, "Bank Name"),
+                  buildStyledTextField(
+                    accountNumberController,
+                    "Account Number",
                   ),
-                  buildStyledTextField(ifscController2, "IFSC Code"),
+                  buildStyledTextField(ifscController, "IFSC Code"),
                 ],
               ),
-
-              // Step 3: Company Details
+              // Step 3: Company
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -182,9 +211,8 @@ class SellerFormDialog {
                       color: Colors.deepPurple,
                     ),
                   ),
-                  const SizedBox(height: 15),
                   buildStyledTextField(companyNameController, "Company Name"),
-                  buildStyledTextField(gstController, "GST Number"),
+                  buildStyledTextField(gstController, "GST Number (Optional)"),
                   buildStyledTextField(panController, "PAN Number"),
                   buildStyledTextField(
                     shippingAddressController,
@@ -204,7 +232,6 @@ class SellerFormDialog {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // 🔹 Header
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -223,100 +250,147 @@ class SellerFormDialog {
                       ],
                     ),
                     const SizedBox(height: 20),
-
-                    // 🔹 Conditional Body
                     isLogin
                         ? loginPage
                         : Column(
                             children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(
-                                  registerSteps.length,
-                                  (index) => AnimatedContainer(
-                                    duration: const Duration(milliseconds: 300),
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    width: currentStep == index ? 18 : 12,
-                                    height: 12,
-                                    decoration: BoxDecoration(
-                                      color: currentStep == index
-                                          ? Colors.deepPurple
-                                          : Colors.grey.shade300,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 20),
                               registerSteps[currentStep],
-                              const SizedBox(height: 25),
-
-                              // 🔹 Buttons
+                              const SizedBox(height: 20),
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   if (currentStep > 0)
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          setState(() => currentStep--),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.grey.shade400,
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        onPressed: () =>
+                                            setState(() => currentStep--),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.grey.shade400,
+                                        ),
+                                        child: const Text("Back"),
                                       ),
-                                      child: const Text("Back"),
                                     ),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      if (currentStep <
-                                          registerSteps.length - 1) {
-                                        setState(() => currentStep++);
-                                      } else {
-                                        Navigator.pop(context);
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                              "Seller Registered Successfully!",
-                                            ),
-                                          ),
-                                        );
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => ProfilePage(),
-                                          ),
-                                        );
-                                      }
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.deepPurple,
-                                    ),
-                                    child: Text(
-                                      currentStep == registerSteps.length - 1
-                                          ? "Submit"
-                                          : "Next",
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                  if (currentStep > 0)
+                                    const SizedBox(width: 10),
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: () async {
+                                        if (currentStep <
+                                            registerSteps.length - 1) {
+                                          setState(() => currentStep++);
+                                        } else {
+                                          // Submit mutation
+                                          final input = {
+                                            "name": nameController.text.trim(),
+                                            "companyName": companyNameController
+                                                .text
+                                                .trim(),
+                                            "PANnumber": panController.text
+                                                .trim(),
+                                            "gstNumber":
+                                                gstController.text
+                                                    .trim()
+                                                    .isEmpty
+                                                ? null
+                                                : gstController.text.trim(),
+                                            "address": addressController.text
+                                                .trim(),
+                                            "bankIFCnumber":
+                                                ifscController.text
+                                                    .trim()
+                                                    .isEmpty
+                                                ? null
+                                                : ifscController.text.trim(),
+                                            "bankAccountNumber":
+                                                accountNumberController.text
+                                                    .trim()
+                                                    .isEmpty
+                                                ? null
+                                                : accountNumberController.text
+                                                      .trim(),
+                                            "authorized": "Yes",
+                                            "email": emailController.text
+                                                .trim(),
+                                            "phoneNumber": phoneController.text
+                                                .trim(),
+                                            "shippingAddresses":
+                                                shippingAddressController.text
+                                                    .trim()
+                                                    .isEmpty
+                                                ? []
+                                                : [
+                                                    shippingAddressController
+                                                        .text
+                                                        .trim(),
+                                                  ],
+                                            "pickupAddresses": [],
+                                            "companyPan": panController.text
+                                                .trim(),
+                                            "bankName": bankNameController.text
+                                                .trim(),
+                                          };
+
+                                          const String mutation = '''
+                                          mutation CreateSeller(\$input: SellerInput!) {
+                                            createSeller(input: \$input) {
+                                              name
+                                              email
+                                              phoneNumber
+                                              status
+                                            }
+                                          }
+                                          ''';
+
+                                          try {
+                                            final result = await client.mutate(
+                                              MutationOptions(
+                                                document: gql(mutation),
+                                                variables: {"input": input},
+                                              ),
+                                            );
+
+                                            if (result.hasException) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    "❌ ${result.exception.toString()}",
+                                                  ),
+                                                ),
+                                              );
+                                              return;
+                                            }
+
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  "✅ Registered! Pending admin approval.",
+                                                ),
+                                              ),
+                                            );
+                                            setState(() {
+                                              isLogin = true;
+                                              currentStep = 0;
+                                            });
+                                          } catch (e) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(content: Text("❌ $e")),
+                                            );
+                                          }
+                                        }
+                                      },
+                                      child: Text(
+                                        currentStep == registerSteps.length - 1
+                                            ? "Submit"
+                                            : "Next",
                                       ),
                                     ),
                                   ),
                                 ],
-                              ),
-                              const SizedBox(height: 15),
-                              TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    isLogin = true;
-                                    currentStep = 0;
-                                  });
-                                },
-                                child: const Text(
-                                  "Already have an account? Login",
-                                  style: TextStyle(color: Colors.deepPurple),
-                                ),
                               ),
                             ],
                           ),
@@ -330,85 +404,44 @@ class SellerFormDialog {
     );
   }
 
-  // ---------------- COMMON FIELD WIDGETS ----------------
   static Widget buildStyledTextField(
     TextEditingController controller,
     String label, {
     TextInputType? keyboardType,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: TextFormField(
-        controller: controller,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          labelText: label,
-          filled: true,
-          fillColor: Colors.grey.shade100,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: Colors.grey.shade100,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
       ),
-    );
-  }
+    ),
+  );
 
   static Widget buildStyledPasswordField(
     TextEditingController controller,
     String label,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: TextFormField(
-        controller: controller,
-        obscureText: true,
-        decoration: InputDecoration(
-          labelText: label,
-          filled: true,
-          fillColor: Colors.grey.shade100,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
+  ) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: TextFormField(
+      controller: controller,
+      obscureText: true,
+      decoration: InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: Colors.grey.shade100,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
       ),
-    );
-  }
-
-  static Widget buildStyledAccountField({
-    required TextEditingController controller,
-    required String label,
-    required bool obscure,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: TextFormField(
-        controller: controller,
-        keyboardType: TextInputType.number,
-        obscureText: obscure,
-        decoration: InputDecoration(
-          labelText: label,
-          filled: true,
-          fillColor: Colors.grey.shade100,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }

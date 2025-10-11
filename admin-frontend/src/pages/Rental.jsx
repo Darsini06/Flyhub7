@@ -1,0 +1,119 @@
+import React, { useState, useEffect } from "react";
+import "../styles/Rental.css";
+
+const GRAPHQL_URL = "http://127.0.0.1:5001/graphql";
+
+function Rentals() {
+  const [rentals, setRentals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchRentals = async () => {
+      setLoading(true);
+      setError(null);
+
+      const query = `
+        query {
+          rentals {
+            id
+            name
+            brand
+            location
+            pricePerHour
+            pricePerDay
+            description
+            image
+            status
+          }
+        }
+      `;
+
+      try {
+        const res = await fetch(GRAPHQL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query }),
+        });
+
+        const result = await res.json();
+        if (result.errors) setError(result.errors[0].message);
+        else setRentals(result.data.rentals);
+      } catch (err) {
+        setError("Network error: " + err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRentals();
+  }, []);
+
+  const handleApproval = async (id, status) => {
+    const mutation = `
+      mutation {
+        updateRentalStatus(id: "${id}", status: "${status}") {
+          id
+          status
+        }
+      }
+    `;
+
+    try {
+      const res = await fetch(GRAPHQL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: mutation }),
+      });
+
+      const result = await res.json();
+      if (result.errors) console.error(result.errors);
+      else {
+        setRentals((prev) =>
+          prev
+            .map((r) => (r.id === id ? { ...r, status } : r))
+            .filter((r) => r.status !== "rejected")
+        );
+      }
+    } catch (err) {
+      console.error("Error updating rental:", err);
+    }
+  };
+
+  if (loading) return <p className="loading">Loading rentals...</p>;
+  if (error) return <p className="error">Error: {error}</p>;
+
+  return (
+    <div className="rentals-page">
+      <h2>🚁 Rentals Approval Dashboard</h2>
+      <div className="rentals-grid">
+        {rentals.length === 0 && <p>No rentals to approve.</p>}
+        {rentals.map((rental) => (
+          <div key={rental.id} className="rental-card">
+                <img src={rental.image} alt={rental.name} className="drone-image" />
+            <h3>{rental.name}</h3>
+            <p><strong>Brand:</strong> {rental.brand}</p>
+            <p><strong>Location:</strong> {rental.location}</p>
+            <p><strong>Price/Hour:</strong> ${rental.pricePerHour}</p>
+            <p><strong>Price/Day:</strong> ${rental.pricePerDay}</p>
+            <p><strong>Description:</strong> {rental.description}</p>
+            <p><strong>Status:</strong> {rental.status}</p>
+
+            {rental.status?.toLowerCase() === "pending" && (
+              <div className="rental-actions">
+                <button onClick={() => handleApproval(rental.id, "approved")}>
+                  ✅ Approve
+                </button>
+                <button onClick={() => handleApproval(rental.id, "rejected")}>
+                  ❌ Reject
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default Rentals;

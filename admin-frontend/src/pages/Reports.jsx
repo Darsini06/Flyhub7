@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "../styles/Page.css";
 
-const GRAPHQL_URL = "http://127.0.0.1:5001/graphql"; // Your Apollo GraphQL endpoint
+const GRAPHQL_URL = "http://127.0.0.1:5001/graphql"; // Your GraphQL endpoint
 
 function Users() {
   const [drones, setDrones] = useState([]);
@@ -25,6 +25,7 @@ function Users() {
             description
             image
             status
+            quantity
           }
         }
       `;
@@ -40,9 +41,7 @@ function Users() {
 
         if (result.errors) {
           setError(result.errors[0].message);
-          console.error("GraphQL errors:", result.errors);
         } else {
-          // Filter out rejected drones so they only appear in Rejected page
           const rejectedDrones = JSON.parse(localStorage.getItem("rejectedDrones")) || [];
           const filteredDrones = result.data.drones.filter(
             (drone) => !rejectedDrones.some((d) => d.id === drone.id)
@@ -52,7 +51,6 @@ function Users() {
         }
       } catch (err) {
         setError("Network error: " + err.message);
-        console.error("Fetch error:", err);
       } finally {
         setLoading(false);
       }
@@ -61,18 +59,12 @@ function Users() {
     fetchDrones();
   }, []);
 
-  // Approve or reject drone via GraphQL mutation
+  // Approve or reject drone
   const handleApproval = async (id, status) => {
     const mutation = `
       mutation {
         updateDroneStatus(id: "${id}", status: "${status}") {
           id
-          name
-          brand
-          uin
-          price
-          description
-          image
           status
         }
       }
@@ -87,22 +79,19 @@ function Users() {
 
       const result = await response.json();
 
-      if (result.errors) {
-        console.error("GraphQL errors:", result.errors);
-      } else {
+      if (!result.errors) {
         const updatedDrone = result.data.updateDroneStatus;
 
-        // Update drones in state
         setDrones((prev) =>
-          prev.map((drone) =>
-            drone.id === id ? { ...drone, status: updatedDrone.status } : drone
-          ).filter(drone => drone.status !== "rejected") // remove rejected from dashboard
+          prev
+            .map((drone) =>
+              drone.id === id ? { ...drone, status: updatedDrone.status } : drone
+            )
+            .filter((drone) => drone.status !== "rejected")
         );
 
-        // If rejected, store in localStorage
         if (status === "rejected") {
           const storedRejected = JSON.parse(localStorage.getItem("rejectedDrones")) || [];
-          // Avoid duplicates
           if (!storedRejected.find((d) => d.id === updatedDrone.id)) {
             storedRejected.push(updatedDrone);
             localStorage.setItem("rejectedDrones", JSON.stringify(storedRejected));
@@ -131,6 +120,7 @@ function Users() {
             <p><strong>Price:</strong> ${drone.price}</p>
             <p><strong>Description:</strong> {drone.description}</p>
             <p><strong>Status:</strong> {drone.status}</p>
+            <p><strong>Quantity:</strong> {drone.quantity}</p>
 
             {drone.status.toLowerCase() === "pending" && (
               <div className="actions">

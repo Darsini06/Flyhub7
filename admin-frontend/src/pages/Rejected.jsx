@@ -4,17 +4,16 @@ import "../styles/Rejected.css";
 const GRAPHQL_URL = "http://127.0.0.1:5001/graphql";
 
 function Rejected() {
-  const [activeType, setActiveType] = useState("drone"); // drone / accessory / part
+  const [activeType, setActiveType] = useState("drone"); // drone / accessory / part / service / rental
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch rejected items based on type
+  // Fetch rejected items
   const fetchRejectedItems = async (type) => {
     setLoading(true);
     setError(null);
 
-    // Map type to GraphQL query name
     let queryName;
     switch (type) {
       case "drone":
@@ -26,29 +25,36 @@ function Rejected() {
       case "part":
         queryName = "parts";
         break;
+      case "service":
+        queryName = "services";
+        break;
+      case "rental":
+        queryName = "rentals";
+        break;
       default:
         queryName = "drones";
     }
 
-  const queryFields = `
-  id
-  name
-  brand
-  ${type === "drone" ? "uin" : ""}
-  price
-  description
-  image
-  status
-`;
+    const queryFields = `
+      id
+      name
+      ${type === "drone" || type === "rental" ? "brand" : ""}
+      ${type === "drone" ? "uin" : ""}
+      ${type === "rental" ? "location pricePerHour pricePerDay" : ""}
+      ${type === "service" ? "specificDrone experience location price" : ""}
+      ${type !== "rental" && type !== "service" ? "price" : ""}
+      description
+      image
+      status
+    `;
 
-const query = `
-  query {
-    ${queryName} {
-      ${queryFields}
-    }
-  }
-`;
-
+    const query = `
+      query {
+        ${queryName} {
+          ${queryFields}
+        }
+      }
+    `;
 
     try {
       const response = await fetch(GRAPHQL_URL, {
@@ -72,16 +78,20 @@ const query = `
     }
   };
 
-  // Fetch items whenever type changes
   useEffect(() => {
     fetchRejectedItems(activeType);
   }, [activeType]);
 
   // Delete item
   const handleDelete = async (id) => {
-    const mutationName = activeType === "drone" ? "deleteDrone" :
-                         activeType === "accessory" ? "deleteAccessory" :
-                         "deletePart";
+    const mutationMap = {
+      drone: "deleteDrone",
+      accessory: "deleteAccessory",
+      part: "deletePart",
+      service: "deleteService",
+      rental: "deleteRental",
+    };
+    const mutationName = mutationMap[activeType];
 
     const mutation = `
       mutation {
@@ -114,25 +124,79 @@ const query = `
       <h2>🚫 Rejected Items</h2>
 
       <div className="type-buttons">
-        <button onClick={() => setActiveType("drone")} className={activeType==="drone" ? "active" : ""}>Drones</button>
-        <button onClick={() => setActiveType("part")} className={activeType==="part" ? "active" : ""}>Parts</button>
-        <button onClick={() => setActiveType("accessory")} className={activeType==="accessory" ? "active" : ""}>Accessories</button>
+        <button
+          onClick={() => setActiveType("drone")}
+          className={activeType === "drone" ? "active" : ""}
+        >
+          Drones
+        </button>
+        <button
+          onClick={() => setActiveType("part")}
+          className={activeType === "part" ? "active" : ""}
+        >
+          Parts
+        </button>
+        <button
+          onClick={() => setActiveType("accessory")}
+          className={activeType === "accessory" ? "active" : ""}
+        >
+          Accessories
+        </button>
+        <button
+          onClick={() => setActiveType("service")}
+          className={activeType === "service" ? "active" : ""}
+        >
+          Services
+        </button>
+        <button
+          onClick={() => setActiveType("rental")}
+          className={activeType === "rental" ? "active" : ""}
+        >
+          Rentals
+        </button>
       </div>
 
       <div className="cards-container">
         {items.length === 0 && <p>No rejected {activeType}s yet.</p>}
         {items.map((item) => (
           <div key={item.id} className="card">
-            <img src={item.image} alt={item.name} className="card-image" />
+            {item.image && <img src={item.image} alt={item.name} className="card-image" />}
             <h3>{item.name}</h3>
-            <p><strong>Brand:</strong> {item.brand}</p>
-           {activeType === "drone" && item?.uin && (
-  <p><strong>UIN:</strong> {item.uin}</p>
-)}
 
-            <p><strong>Price:</strong> ${item.price}</p>
-            <p><strong>Description:</strong> {item.description}</p>
+            {/* Drone or Rental Brand */}
+            {(activeType === "drone" || activeType === "rental") && item.brand && (
+              <p><strong>Brand:</strong> {item.brand}</p>
+            )}
+
+            {/* Drone UIN */}
+            {activeType === "drone" && item.uin && (
+              <p><strong>UIN:</strong> {item.uin}</p>
+            )}
+
+            {/* Service Details */}
+            {activeType === "service" && (
+              <>
+                <p><strong>Specific Drone:</strong> {item.specificDrone}</p>
+                <p><strong>Experience:</strong> {item.experience} years</p>
+                <p><strong>Location:</strong> {item.location}</p>
+                <p><strong>Price:</strong> ₹{item.price}</p>
+              </>
+            )}
+
+            {/* Rental Details */}
+            {activeType === "rental" && (
+              <>
+                <p><strong>Location:</strong> {item.location}</p>
+                <p>
+                  <strong>Price:</strong> ₹{item.pricePerHour}/hr • ₹{item.pricePerDay}/day
+                </p>
+              </>
+            )}
+
+            {/* Common Fields */}
+            {item.description && <p><strong>Description:</strong> {item.description}</p>}
             <p><strong>Status:</strong> ❌ Rejected</p>
+
             <button className="delete-btn" onClick={() => handleDelete(item.id)}>🗑</button>
           </div>
         ))}

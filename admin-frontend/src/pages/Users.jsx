@@ -1,7 +1,7 @@
 import React from "react";
 import "../styles/User.css";
 import { useNavigate } from "react-router-dom"; // If using react-router
-
+import SellerApprovalPanel from "./SellerApprovalPanel";
 function Users() {
   const navigate = useNavigate(); // For navigation
 

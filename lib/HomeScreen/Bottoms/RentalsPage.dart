@@ -1,293 +1,132 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../CommonClass/ApiClass.dart';
-import '../../CommonClass/Utils.dart';
-import '../../MyDroneListScreen.dart';
-import '../Dynamichome.dart';
+import 'package:graphql_flutter/graphql_flutter.dart';
 
 class RentalsPage extends StatefulWidget {
   @override
   State<RentalsPage> createState() => _RentalsPageState();
 }
 
-class _RentalsPageState extends State<RentalsPage>
-    with TickerProviderStateMixin {
-  late TabController _mainTabController;
-  final List<String> subFilters = [
-    'Today',
-    'Professional',
-    'With Pilot',
-    'Insured',
-  ];
-  final ApiClass _apiClass = ApiClass();
-  List<dynamic> droneList = [];
+class _RentalsPageState extends State<RentalsPage> {
+  final String graphqlUrl =
+      "http://192.168.1.110:5001/graphql"; // Backend GraphQL URL
+  late GraphQLClient client;
+  List<dynamic> rentalList = [];
+  bool loading = true;
 
   @override
   void initState() {
     super.initState();
-    _mainTabController = TabController(length: 3, vsync: this);
-    getDroneList();
+    client = GraphQLClient(
+      link: HttpLink(graphqlUrl),
+      cache: GraphQLCache(store: InMemoryStore()),
+    );
+    fetchRentals();
   }
 
-  @override
-  void dispose() {
-    _mainTabController.dispose();
-    super.dispose();
-  }
+  Future<void> fetchRentals() async {
+    setState(() => loading = true);
 
-  Future<void> getDroneList() async {
-    if (await Utils.checkInternetConnection()) {
-      var response = await _apiClass.getDroneList("2");
-      print('Response from getDroneList: $response');
-
-      if (response != null && response['status'] == 'success') {
-        setState(() {
-          droneList = response['items'] ?? [];
-        });
-      } else {
-        print("API did not return success");
+    const query = r'''
+      query {
+        rentals {
+          id
+          name
+          brand
+          location
+          pricePerHour
+          pricePerDay
+          description
+          status
+        }
       }
-    } else {
-      print("No internet connection");
+    ''';
+
+    try {
+      final result = await client.query(QueryOptions(document: gql(query)));
+
+      if (result.hasException) {
+        print("Error fetching rentals: ${result.exception.toString()}");
+        rentalList = [];
+      } else {
+        // Only keep approved rentals
+        rentalList = (result.data?['rentals'] ?? [])
+            .where((r) => r['status'] == 'approved')
+            .toList();
+      }
+    } catch (e) {
+      print("Unexpected error: $e");
+      rentalList = [];
     }
-  }
 
-  Widget buildSubFilterTabs() {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        itemCount: subFilters.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          return Container(
-            padding: EdgeInsets.symmetric(horizontal: 14,vertical: 10),
-            decoration: BoxDecoration(
-                color: Color(0xffF7F7F8),
-              borderRadius: BorderRadius.circular(16)
-            ),
-            child: Center(child: Text(subFilters[index],style: GoogleFonts.lexend(fontSize: 12,fontWeight: FontWeight.w500),)),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget buildRentalCard(Map<String, dynamic> drone) {
-    double screenWidth = MediaQuery.of(context).size.width;
-
-    // Dynamic scaling factors
-    double imageHeight = screenWidth * 0.25;
-    return Card(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      margin: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                // Image
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: CachedNetworkImage(
-                    imageUrl: drone['image1'],
-                    placeholder: (context, url) => SizedBox(
-                      height: imageHeight,
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                    errorWidget: (context, url, error) => Image.asset(
-                      'assets/images/MaskGroup34@2x.png',
-                      height: imageHeight,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                    height: imageHeight,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: Colors.green,
-                      border: Border.all(color: Colors.white, width: 0.5),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    child: Text(
-                      '9.2 km away',
-                      style: GoogleFonts.lexend(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 4),
-                Text(
-                  drone['model'] ?? 'Drone Name',
-                  style: GoogleFonts.lexend(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  drone['specs'] ?? 'Specifications',
-                  style: GoogleFonts.lexend(
-                    fontSize: 10,
-                    color: Colors.grey[700],
-                  ),
-                ),
-                SizedBox(height: 4),
-                Column(
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          '₹${drone['price_per_hour'] ?? '0'}',
-                          style: GoogleFonts.lexend(color: Colors.grey[700]),
-                        ),
-                        Text(
-                          '/hour',
-                          style: GoogleFonts.lexend(
-                            fontSize: 10,
-                            color: Colors.deepOrange,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(width: 10),
-                    Row(
-                      children: [
-                        Text(
-                          '₹${drone['price_per_day'] ?? '0'}',
-                          style: GoogleFonts.lexend(color: Colors.grey[700]),
-                        ),
-                        Text(
-                          '/day',
-                          style: GoogleFonts.lexend(
-                            fontSize: 10,
-                            color: Colors.deepOrange,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                SizedBox(height: 4),
-                if ((drone['insurance'] ?? false) == true)
-                  Row(
-                    children: [
-                      Icon(Icons.check_circle, size: 14, color: Colors.green),
-                      SizedBox(width: 4),
-                      Text(
-                        'Insurance',
-                        style: GoogleFonts.lexend(
-                          fontSize: 10,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                SizedBox(
-                  width: double.infinity,
-                  height: 30,
-                  child: ElevatedButton(
-                    onPressed: () {
-
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple,
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [Text("Book Now", style: TextStyle(fontSize: 12,color: Colors.white))]),
-                  )
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
+    setState(() => loading = false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text('Drone Rentals', style: GoogleFonts.lexend()),
-        leading: GestureDetector(
-            onTap: (){
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => Dynamichome(selectedIndex: 0),
-                ),
-                    (Route<dynamic> route) => false,
-              );
-            },
-            child: Icon(Icons.arrow_back)),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        bottom: TabBar(
-          controller: _mainTabController,
-          labelColor: Color(0xff7057FF),
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: Color(0xff7057FF),
-          tabs: [
-            Tab(text: 'Available'),
-            Tab(text: 'My Bookings'),
-            Tab(text: 'Insurance'),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          SizedBox(height: 10),
-          buildSubFilterTabs(),
-          Expanded(
-            child: droneList.isEmpty
-                ? Center(child: Text("No drones available"))
-                : GridView.builder(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.68,
-                      /*mainAxisSpacing: 1,
-                      crossAxisSpacing: 1,*/
-                    ),
-                    itemCount: droneList.length,
-                    itemBuilder: (context, index) {
-                      return buildRentalCard(droneList[index]);
-                    },
-                  ),
-          ),
+        title: Text("Approved Rentals"),
+        actions: [
+          IconButton(icon: Icon(Icons.refresh), onPressed: fetchRentals),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Color(0xff7057FF),
-        shape: CircleBorder(),
-        onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => MyDroneListPage()));
-        },
-        child: Icon(Icons.add, color: Colors.white, size: 35),
-      ),
+      body: loading
+          ? Center(child: CircularProgressIndicator())
+          : rentalList.isEmpty
+          ? Center(child: Text("No approved rentals"))
+          : Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: ListView.builder(
+                itemCount: rentalList.length,
+                itemBuilder: (_, index) {
+                  var r = rentalList[index];
+                  return Card(
+                    elevation: 4,
+                    margin: EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            r['name'] ?? '',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          if (r['brand'] != null)
+                            Text(
+                              "Brand: ${r['brand']}",
+                              style: TextStyle(color: Colors.grey[700]),
+                            ),
+                          if (r['location'] != null)
+                            Text(
+                              "Location: ${r['location']}",
+                              style: TextStyle(color: Colors.grey[700]),
+                            ),
+                          SizedBox(height: 8),
+                          Text(
+                            "Price: ₹${r['pricePerHour']}/hr • ₹${r['pricePerDay']}/day",
+                            style: TextStyle(color: Colors.green[700]),
+                          ),
+                          SizedBox(height: 8),
+                          if (r['description'] != null)
+                            Text(
+                              r['description'],
+                              style: TextStyle(color: Colors.black87),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
     );
   }
 }

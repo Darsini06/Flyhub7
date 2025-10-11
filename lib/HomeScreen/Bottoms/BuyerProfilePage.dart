@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../MyCartPage.dart';
+import '../../wishlistPage.dart';
 import './admin_login.dart';
 import 'SellerFormDialog.dart';
 import './SellerPage.dart';
+import '../../MyCartPage.dart';
 
 class BuyerProfilePage extends StatefulWidget {
   const BuyerProfilePage({super.key});
@@ -28,7 +31,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
             padding: const EdgeInsets.only(right: 8),
             child: Row(
               children: [
-                // Pencil icon for edit profile
+                // Edit profile icon
                 IconButton(
                   onPressed: () {
                     // TODO: Add edit profile functionality
@@ -37,10 +40,10 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                   tooltip: 'Edit Profile',
                 ),
                 const SizedBox(width: 8),
-                // Modern Switch to Seller button
+
+                // Switch to Seller button
                 GestureDetector(
                   onTap: () {
-                    // Open Seller Form Dialog
                     SellerFormDialog.show(context);
                   },
                   child: Container(
@@ -115,7 +118,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
+            const Text(
               'Drone Buyer · Chennai, Tamil Nadu',
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
@@ -164,8 +167,30 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                     ),
                     const Divider(height: 1),
                     buildDashboardRow("My Orders", Icons.shopping_bag_outlined),
-                    buildDashboardRow("Wishlist", Icons.favorite_border),
-                    buildDashboardRow("Cart", Icons.shopping_cart_outlined),
+                    buildDashboardRow(
+                      "Wishlist",
+                      Icons.favorite_border,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const WishlistPage(),
+                          ),
+                        );
+                      },
+                    ),
+                    buildDashboardRow(
+                      "Cart",
+                      Icons.shopping_cart_outlined,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const MyCartPage(),
+                          ),
+                        );
+                      },
+                    ),
                     buildDashboardRow(
                       "Drone Rentals",
                       Icons.flight_takeoff_outlined,
@@ -179,7 +204,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
 
             const SizedBox(height: 20),
 
-            // Account Settings Section
+            // Account Settings
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
@@ -262,12 +287,12 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
 
   // ---------------- Helper Methods ----------------
 
-  Widget buildDashboardRow(String label, IconData icon) {
+  Widget buildDashboardRow(String label, IconData icon, {VoidCallback? onTap}) {
     return ListTile(
       leading: Icon(icon, color: Colors.purple),
       title: Text(label),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () {},
+      onTap: onTap,
     );
   }
 

@@ -4,7 +4,8 @@ export const sellerTypeDefs = gql`
   scalar Upload
 
   type Seller {
-    id: ID!
+    customId: ID
+    name: String!
     companyName: String!
     PANnumber: String!
     gstNumber: String!
@@ -19,11 +20,12 @@ export const sellerTypeDefs = gql`
     pickupAddresses: [String!]
     companyPan: String!
     bankName: String!
-    name: String!
     Drones: [Drone!]!
   }
 
   input SellerInput {
+
+    name: String!
     companyName: String!
     PANnumber: String!
     gstNumber: String
@@ -36,20 +38,19 @@ export const sellerTypeDefs = gql`
     shippingAddresses: [String!]
     pickupAddresses: [String!]
     companyPan: String!
-        bankName: String!
-        name: String!
+    bankName: String!
 
   }
 
   type Query {
     getSellers: [Seller!]!
-    getSeller(id: ID!): Seller
+    getSeller(customId: ID!): Seller
   }
 
   type Mutation {
     createSeller(input: SellerInput!): Seller!
-    updateSeller(id: ID!, input: SellerInput!): Seller!
-    changeSellerStatus(id: ID!, status: String!): Seller!
-    deleteSeller(id: ID!): Seller
+    updateSeller(customId: ID!, input: SellerInput!): Seller!
+    changeSellerStatus(customId: ID!, status: String!): Seller!
+    deleteSeller(customId: ID!): Seller
   }
 `;

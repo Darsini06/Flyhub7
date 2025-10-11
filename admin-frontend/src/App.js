@@ -7,7 +7,10 @@ import Reports from "./pages/Reports";
 import Parts from "./pages/Parts";
 import Accessories from "./pages/Accessories";
 import Rejected from "./pages/Rejected";
+import Services from "./pages/Service";
+import Rentals from "./pages/Rental";
 import Settings from "./pages/Settings";
+import SellerApprovalPanel from "./pages/SellerApprovalPanel";
 import "./App.css";
 
 export default function App() {
@@ -19,9 +22,12 @@ export default function App() {
           <Route path="/users" element={<Users />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/parts" element={<Parts />} />
-          <Route path="/accessories" element={<Accessories />} />
+           <Route path="/accessories" element={<Accessories />} />
+           <Route path="/services" element={<Services/>} />
+            <Route path="/rentals" element={<Rentals/>} />
           <Route path="/rejected" element={<Rejected />} />
           <Route path="/settings" element={<Settings />} />
+           <Route path="/seller" element={<SellerApprovalPanel />} />
         </Routes>
       </Layout>
     </Router>
