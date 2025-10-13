@@ -13,6 +13,13 @@
  import { accessoryTypeDefs  } from "./schema/accessories.schema.js"; // accessories typeDefs
   import { accessoryResolvers } from "./resolvers/accessories.resolver.js"; // accessories resolvers
 
+
+// Import regulatory schema + resolvers
+import { regulatoryResolvers } from "./resolvers/regulatory.resolver.js";
+import { regulatoryTypeDefs } from "./schema/regulatory.schema.js";
+
+
+
    import { sellerTypeDefs   } from "./schema/seller.schema.js"; //seller typeDefs
     import { sellerResolvers } from "./resolvers/seller.resolver.js"; // seller resolvers
 
@@ -34,8 +41,8 @@
 
      // Apollo Server
      const server = new ApolloServer({
-       typeDefs: [droneTypeDefs,partTypeDefs,accessoryTypeDefs,sellerTypeDefs],
-       resolvers: [droneResolvers,partResolvers,accessoryResolvers,sellerResolvers],
+       typeDefs: [droneTypeDefs,partTypeDefs,accessoryTypeDefs,sellerTypeDefs,regulatoryTypeDefs],
+       resolvers: [droneResolvers,partResolvers,accessoryResolvers,sellerResolvers,regulatoryResolvers],
 
      });
 

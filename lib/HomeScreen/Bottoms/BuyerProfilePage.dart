@@ -8,7 +8,7 @@ import '../../BuyerDetails/DroneRentalConfirmation.dart';
 import '../../BuyerDetails/MyCartPage.dart';
 import 'SellerFormDialog.dart';
 import 'BuyerPersonalDetail.dart';
-
+import '../../Regulatory.dart';
 class BuyerProfilePage extends StatefulWidget {
   const BuyerProfilePage({super.key});
 
@@ -148,7 +148,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const MyCartPage()),
+                  MaterialPageRoute(builder: (context) => const  RegulatoryPage ()),
                 );
               },
             ),

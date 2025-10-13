@@ -12,6 +12,8 @@ import Settings from "./pages/Settings";
 import Regulatory from "./pages/Regulatory";
 import Services from "./pages/Services";
 import SellerApproval from "./pages/SellerApprove";
+
+
 import "./App.css";
 
 export default function App() {
