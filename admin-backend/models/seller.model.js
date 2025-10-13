@@ -35,13 +35,14 @@ async function getNextSequence(prefix) {
 
 SellerSchema.pre('save', async function(next) {
   try {
-    // Only generate a customId if it’s missing and status is approved
-    if (!this.customId && this.status === 'approved') {
+    // Generate a customId when the document is first created if it's missing.
+    // Previously the id was only generated when status became 'approved'.
+    // Now we assign an id on creation to meet the new requirement.
+    if (this.isNew && !this.customId) {
       const prefix = 'FLYHUBS';
-      const nextSeq = await getNextSequence(prefix);
+      const nextSeq = await getNextSequence(prefix); // atomic increment
       this.customId = `${prefix}${String(nextSeq).padStart(4, '0')}`;
     }
-
     next();
   } catch (err) {
     next(err);

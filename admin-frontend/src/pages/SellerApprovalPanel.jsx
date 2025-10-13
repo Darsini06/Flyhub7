@@ -1,268 +1,188 @@
-import React, { useEffect, useState } from "react";
-import { ApolloClient, InMemoryCache, HttpLink, gql } from "@apollo/client";
+import React, { useState, useEffect, useCallback } from 'react';
+import { gql, ApolloClient, InMemoryCache, HttpLink } from '@apollo/client';
 
 const BACKEND_URL = "http://192.168.1.110:5001/graphql";
 
 const client = new ApolloClient({
   link: new HttpLink({ uri: BACKEND_URL }),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      Seller: { keyFields: ['customId'] },
+    },
+  }),
 });
 
+// ---------------- GRAPHQL ----------------
+const GET_SELLERS_QUERY = gql`
+  query {
+    getSellers {
+      customId
+      companyName
+      PANnumber
+      gstNumber
+      email
+      phoneNumber
+      status
+    }
+  }
+`;
+
+const UPDATE_SELLER_STATUS_MUTATION = gql`
+  mutation ($customId: ID!, $status: String!) {
+    changeSellerStatus(customId: $customId, status: $status) {
+      customId
+      companyName
+      PANnumber
+      gstNumber
+      email
+      phoneNumber
+      status
+    }
+  }
+`;
+
+const DELETE_SELLER_MUTATION = gql`
+  mutation ($customId: ID!) {
+    deleteSeller(customId: $customId) {
+      customId
+    }
+  }
+`;
+
+// ---------------- COMPONENT ----------------
 export default function SellerApprovalPanel() {
-  const [pendingSellers, setPendingSellers] = useState([]);
-  const [approvedSellers, setApprovedSellers] = useState([]);
-  const [rejectedSellers, setRejectedSellers] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [mutatingId, setMutatingId] = useState(null);
+  const [pending, setPending] = useState([]);
+  const [approved, setApproved] = useState([]);
+  const [rejected, setRejected] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [errMsg, setErrMsg] = useState('');
 
-  const GET_SELLERS = gql`
-    query GetSellers {
-      getSellers {
-        customId
-        name
-        companyName
-        PANnumber
-        gstNumber
-        email
-        phoneNumber
-        status
-      }
-    }
-  `;
-
-  const CHANGE_STATUS = gql`
-    mutation ChangeSellerStatus($customId: ID!, $status: String!) {
-      changeSellerStatus(customId: $customId, status: $status) {
-        customId
-        status
-      }
-    }
-  `;
-
-  const DELETE_SELLER = gql`
-    mutation DeleteSeller($customId: ID!) {
-      deleteSeller(customId: $customId) {
-        customId
-      }
-    }
-  `;
-
-  const fetchSellers = async () => {
-    setLoading(true);
+  const fetchSellers = useCallback(async () => {
     try {
+      setErrMsg('');
+      setLoading(true);
       const { data } = await client.query({
-        query: GET_SELLERS,
+        query: GET_SELLERS_QUERY,
         fetchPolicy: "no-cache",
       });
-      const all = data?.getSellers || [];
-      setPendingSellers(all.filter((s) => s.status === "pending"));
-      setApprovedSellers(all.filter((s) => s.status === "approved"));
-      setRejectedSellers(all.filter((s) => s.status === "rejected"));
+
+      // Filter out any seller with null customId
+      const sellers = (data?.getSellers ?? []).filter(s => s.customId != null);
+
+      setPending(sellers.filter(s => s.status === 'pending'));
+      setApproved(sellers.filter(s => s.status === 'approved'));
+      setRejected(sellers.filter(s => s.status === 'rejected'));
     } catch (err) {
       console.error(err);
-      alert("Failed to fetch sellers");
+      setErrMsg(err?.message || 'Failed to fetch sellers.');
+      alert(err?.message || "Failed to fetch sellers.");
     } finally {
       setLoading(false);
     }
-  };
-
-  const getIdentifier = (seller) => seller.customId || seller._id;
-
-  // ✅ Optimistic status change
-  const handleStatusChange = async (id, newStatus) => {
-    setMutatingId(id);
-
-    // 1️⃣ Optimistically update UI
-    const allSellers = [
-      ...pendingSellers,
-      ...approvedSellers,
-      ...rejectedSellers,
-    ];
-    const seller = allSellers.find((s) => getIdentifier(s) === id);
-    if (!seller) return;
-
-    const oldStatus = seller.status;
-    seller.status = newStatus;
-
-    const updateUI = () => {
-      setPendingSellers(allSellers.filter((s) => s.status === "pending"));
-      setApprovedSellers(allSellers.filter((s) => s.status === "approved"));
-      setRejectedSellers(allSellers.filter((s) => s.status === "rejected"));
-    };
-
-    updateUI();
-
-    try {
-      const { data } = await client.mutate({
-        mutation: CHANGE_STATUS,
-        variables: { customId: id, status: newStatus },
-      });
-
-      // 2️⃣ Update seller's customId if approved
-      if (newStatus === "approved" && data.changeSellerStatus.customId) {
-        seller.customId = data.changeSellerStatus.customId;
-        updateUI();
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Failed to update status. Reverting changes.");
-      seller.status = oldStatus;
-      updateUI();
-    } finally {
-      setMutatingId(null);
-    }
-  };
-
-  // ✅ Optimistic delete
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this seller?")) return;
-    setMutatingId(id);
-
-    // Optimistically remove from UI
-    const allSellers = [
-      ...pendingSellers,
-      ...approvedSellers,
-      ...rejectedSellers,
-    ];
-    const remaining = allSellers.filter((s) => getIdentifier(s) !== id);
-    setPendingSellers(remaining.filter((s) => s.status === "pending"));
-    setApprovedSellers(remaining.filter((s) => s.status === "approved"));
-    setRejectedSellers(remaining.filter((s) => s.status === "rejected"));
-
-    try {
-      await client.mutate({
-        mutation: DELETE_SELLER,
-        variables: { customId: id },
-      });
-    } catch (err) {
-      console.error(err);
-      alert("Failed to delete seller. Restoring.");
-      await fetchSellers();
-    } finally {
-      setMutatingId(null);
-    }
-  };
+  }, []);
 
   useEffect(() => {
     fetchSellers();
-  }, []);
+  }, [fetchSellers]);
 
-  const renderTable = (title, sellers) => (
-    <div style={{ marginBottom: 30 }}>
+  const updateStatus = useCallback(async (customId, status) => {
+    try {
+      setErrMsg('');
+      await client.mutate({
+        mutation: UPDATE_SELLER_STATUS_MUTATION,
+        variables: { customId: String(customId), status },
+      });
+      await fetchSellers(); // refresh after update
+    } catch (err) {
+      console.error(err);
+      setErrMsg(err?.message || 'Failed to update status.');
+      alert(err?.message || "Failed to update status.");
+    }
+  }, [fetchSellers]);
+
+  const deleteSeller = useCallback(async (customId) => {
+    if (!window.confirm("Delete this seller?")) return;
+    try {
+      setErrMsg('');
+      await client.mutate({
+        mutation: DELETE_SELLER_MUTATION,
+        variables: { customId: String(customId) },
+      });
+      await fetchSellers(); // refresh after delete
+    } catch (err) {
+      console.error(err);
+      setErrMsg(err?.message || 'Failed to delete seller.');
+      alert(err?.message || "Failed to delete seller.");
+    }
+  }, [fetchSellers]);
+
+  if (loading) return <p>Loading sellers...</p>;
+
+  const renderTable = (title, list, actions) => (
+    <>
       <h2>{title}</h2>
-      <table border="1" cellPadding="6" width="100%">
-        <thead style={{ background: "#f0f0f0" }}>
+      <table border="1" cellPadding="5" width="100%">
+        <thead>
           <tr>
-            <th>Identifier</th>
+            <th>Custom ID</th>
             <th>Company</th>
             <th>PAN</th>
             <th>GST</th>
             <th>Email</th>
             <th>Phone</th>
-            <th>Status</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {sellers.length === 0 ? (
-            <tr>
-              <td colSpan="8" align="center">
-                No sellers found
-              </td>
+          {(!list || list.length === 0) ? (
+            <tr><td colSpan="7">No sellers found</td></tr>
+          ) : list.map(s => (
+            <tr key={s.customId}>
+              <td>{s.customId}</td>
+              <td>{s.companyName}</td>
+              <td>{s.PANnumber}</td>
+              <td>{s.gstNumber || '-'}</td>
+              <td>{s.email}</td>
+              <td>{s.phoneNumber}</td>
+              <td>{actions(s)}</td>
             </tr>
-          ) : (
-            sellers.map((s) => {
-              const idForOps = getIdentifier(s);
-              return (
-                <tr key={idForOps}>
-                  <td>{s.customId || s._id}</td>
-                  <td>{s.companyName}</td>
-                  <td>{s.PANnumber}</td>
-                  <td>{s.gstNumber || "-"}</td>
-                  <td>{s.email}</td>
-                  <td>{s.phoneNumber}</td>
-                  <td>{s.status}</td>
-                  <td>
-                    {s.status === "pending" && (
-                      <>
-                        <button
-                          onClick={() => handleStatusChange(idForOps, "approved")}
-                          disabled={mutatingId === idForOps}
-                          style={{
-                            background: "green",
-                            color: "#fff",
-                            marginRight: 5,
-                            padding: "5px 10px",
-                          }}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => handleStatusChange(idForOps, "rejected")}
-                          disabled={mutatingId === idForOps}
-                          style={{
-                            background: "orange",
-                            color: "#fff",
-                            marginRight: 5,
-                            padding: "5px 10px",
-                          }}
-                        >
-                          Reject
-                        </button>
-                      </>
-                    )}
-                    {s.status !== "pending" && (
-                      <button
-                        onClick={() => handleStatusChange(idForOps, "pending")}
-                        disabled={mutatingId === idForOps}
-                        style={{
-                          background: "blue",
-                          color: "#fff",
-                          marginRight: 5,
-                          padding: "5px 10px",
-                        }}
-                      >
-                        Revert
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleDelete(idForOps)}
-                      disabled={mutatingId === idForOps}
-                      style={{
-                        background: "red",
-                        color: "#fff",
-                        padding: "5px 10px",
-                      }}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              );
-            })
-          )}
+          ))}
         </tbody>
       </table>
-    </div>
+    </>
   );
 
   return (
     <div style={{ padding: 20 }}>
       <h1>Seller Approval Panel</h1>
-      <div style={{ display: "flex", gap: 20, marginBottom: 20 }}>
-        <span>⏳ Pending: {pendingSellers.length}</span>
-        <span>✅ Approved: {approvedSellers.length}</span>
-        <span>❌ Rejected: {rejectedSellers.length}</span>
-      </div>
-      {loading ? (
-        <p>Loading sellers...</p>
-      ) : (
-        <>
-          {renderTable("Pending Sellers", pendingSellers)}
-          {renderTable("Approved Sellers", approvedSellers)}
-          {renderTable("Rejected Sellers", rejectedSellers)}
-        </>
+
+      {!!errMsg && (
+        <div style={{ marginBottom: 12, color: 'crimson' }}>
+          {errMsg}
+        </div>
       )}
+
+      {renderTable("⏳ Pending", pending, s => (
+        <>
+          <button onClick={() => updateStatus(s.customId, 'approved')}>Approve</button>
+          <button onClick={() => updateStatus(s.customId, 'rejected')}>Reject</button>
+          <button onClick={() => deleteSeller(s.customId)}>Delete</button>
+        </>
+      ))}
+
+      {renderTable("✅ Approved", approved, s => (
+        <>
+          <button onClick={() => updateStatus(s.customId, 'pending')}>Revert</button>
+          <button onClick={() => deleteSeller(s.customId)}>Delete</button>
+        </>
+      ))}
+
+      {renderTable("❌ Rejected", rejected, s => (
+        <>
+          <button onClick={() => updateStatus(s.customId, 'pending')}>Revert</button>
+          <button onClick={() => deleteSeller(s.customId)}>Delete</button>
+        </>
+      ))}
     </div>
   );
 }

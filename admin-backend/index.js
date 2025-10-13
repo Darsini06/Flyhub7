@@ -37,10 +37,7 @@ const startServer = async () => {
     const app = express();
 
     // Middleware
-    app.use(cors({
-      origin: "*",   // or "http://localhost:3000" for security
-      credentials: true,
-    }));
+    app.use(cors());
     app.use(express.json());
     app.use("/uploads", express.static("uploads"));
 

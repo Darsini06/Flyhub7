@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import './SellerPage.dart';
@@ -6,8 +7,7 @@ class SellerFormDialog {
   static final String backendUrl = "http://192.168.1.110:5001/graphql";
 
   static void show(BuildContext context) async {
-    await initHiveForFlutter(); // Required for GraphQL caching
-
+    await initHiveForFlutter();
     final _formKey = GlobalKey<FormState>();
 
     // Controllers
@@ -29,7 +29,6 @@ class SellerFormDialog {
     int currentStep = 0;
 
     final HttpLink httpLink = HttpLink(backendUrl);
-
     final GraphQLClient client = GraphQLClient(
       link: httpLink,
       cache: GraphQLCache(store: HiveStore()),
@@ -41,7 +40,7 @@ class SellerFormDialog {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
-            // ---------------- LOGIN PAGE ----------------
+            // LOGIN PAGE
             Widget loginPage = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -71,19 +70,27 @@ class SellerFormDialog {
                         const String query = '''
                         query {
                           getSellers {
+                            customId
                             email
                             status
                           }
                         }
                         ''';
 
-                        final result = await client.query(
-                          QueryOptions(document: gql(query)),
-                        );
+                        final result = await client
+                            .query(
+                              QueryOptions(
+                                document: gql(query),
+                                fetchPolicy: FetchPolicy.networkOnly,
+                              ),
+                            )
+                            .timeout(const Duration(seconds: 10));
 
                         if (result.hasException) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text("❌ ${result.exception}")),
+                            SnackBar(
+                              content: Text("❌ ${result.exception.toString()}"),
+                            ),
                           );
                           return;
                         }
@@ -101,7 +108,7 @@ class SellerFormDialog {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                  "⚠️ Your registration is pending approval.",
+                                  "⚠️ Your registration is pending admin approval.",
                                 ),
                               ),
                             );
@@ -116,7 +123,6 @@ class SellerFormDialog {
                             );
                             return;
                           }
-
                           Navigator.pop(context);
                           Navigator.push(
                             context,
@@ -151,7 +157,7 @@ class SellerFormDialog {
               ],
             );
 
-            // ---------------- REGISTRATION STEPS ----------------
+            // REGISTRATION STEPS
             final List<Widget> registerSteps = [
               // Step 1: Personal
               Column(
@@ -222,7 +228,6 @@ class SellerFormDialog {
               ),
             ];
 
-            // ---------------- DIALOG UI ----------------
             return Dialog(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
@@ -235,12 +240,17 @@ class SellerFormDialog {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          isLogin ? "Welcome Back!" : "New Seller Registration",
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.deepPurple,
+                        Flexible(
+                          child: Text(
+                            isLogin
+                                ? "Welcome Back!"
+                                : "New Seller Registration",
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.deepPurple,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         IconButton(
@@ -278,7 +288,7 @@ class SellerFormDialog {
                                             registerSteps.length - 1) {
                                           setState(() => currentStep++);
                                         } else {
-                                          // Submit mutation
+                                          // Final Submit Mutation
                                           final input = {
                                             "name": nameController.text.trim(),
                                             "companyName": companyNameController
@@ -332,6 +342,7 @@ class SellerFormDialog {
                                           const String mutation = '''
                                           mutation CreateSeller(\$input: SellerInput!) {
                                             createSeller(input: \$input) {
+                                              customId
                                               name
                                               email
                                               phoneNumber
@@ -341,12 +352,18 @@ class SellerFormDialog {
                                           ''';
 
                                           try {
-                                            final result = await client.mutate(
-                                              MutationOptions(
-                                                document: gql(mutation),
-                                                variables: {"input": input},
-                                              ),
-                                            );
+                                            final result = await client
+                                                .mutate(
+                                                  MutationOptions(
+                                                    document: gql(mutation),
+                                                    variables: {"input": input},
+                                                    fetchPolicy:
+                                                        FetchPolicy.noCache,
+                                                  ),
+                                                )
+                                                .timeout(
+                                                  const Duration(seconds: 10),
+                                                );
 
                                             if (result.hasException) {
                                               ScaffoldMessenger.of(
@@ -361,15 +378,19 @@ class SellerFormDialog {
                                               return;
                                             }
 
+                                            final created =
+                                                result.data?['createSeller'];
+
                                             ScaffoldMessenger.of(
                                               context,
                                             ).showSnackBar(
-                                              const SnackBar(
+                                              SnackBar(
                                                 content: Text(
-                                                  "✅ Registered! Pending admin approval.",
+                                                  "✅ Registered successfully! Your Seller ID: ${created['customId']} (Pending Admin Approval)",
                                                 ),
                                               ),
                                             );
+
                                             setState(() {
                                               isLogin = true;
                                               currentStep = 0;
@@ -404,6 +425,7 @@ class SellerFormDialog {
     );
   }
 
+  // ---------------- Helper Widgets ----------------
   static Widget buildStyledTextField(
     TextEditingController controller,
     String label, {
