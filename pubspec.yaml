@@ -20,12 +20,14 @@ dependencies:
   cloud_firestore: ^5.6.12
   google_sign_in: ^6.2.1   # ✅ Google Sign-In
 
+
   # 📱 Commonly used Flutter packages
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.2.0
   fluttertoast: ^8.2.12
   connectivity_plus: ^6.1.4
   shared_preferences: ^2.3.3
+  share_plus: ^10.0.0
   google_fonts: ^6.2.1
   http: ^1.2.2
   package_info_plus: ^8.1.1
@@ -39,6 +41,7 @@ dependencies:
   image_cropper: ^9.1.0
   mime: ^2.0.0
   lottie: ^3.3.1
+  audioplayers: ^6.0.0
   cached_network_image: ^3.4.1
   shimmer: ^3.0.0
   file_picker: ^8.1.2
@@ -56,3 +59,4 @@ flutter:
     - assets/images/
     - assets/jsonFiles/Fly.json
     - assets/jsonFiles/spalshScreenJson.json
+    - assets/sounds/success.mp3

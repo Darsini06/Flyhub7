@@ -1,24 +1,24 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flyhub/Help_Support_Page.dart';
-import 'package:flyhub/HomeScreen/ProfilePage/BuyerProfilePage.dart';
+import 'package:flyhub/HomeScreen/Bottoms/SellerPersonalDetail.dart';
 import 'package:flyhub/PrivacyPolicy.dart';
 import 'package:flyhub/Terms_Conditions.dart';
-import 'SellerPersonalDetail.dart';
-import '../../SellerDetails/Sold_Product_Page.dart';
-import '../../SellerDetails/Rejected_Products_Page.dart';
-import '../../SellerDetails/Pending_Products_Page.dart';
-import '../../SellerDetails/Approval_Products_Page.dart';
-import '../../SellerDetails/Return_Products_Page.dart';
-import '../../SellerDetails/add_drone_form.dart';
-import '../../SellerDetails/add_spare_parts.dart';
-import '../../SellerDetails/add_accessories_form.dart';
-import '../../SellerDetails/add_service_form.dart';
-import '../../SellerDetails/add_hire_pilots_form.dart';
-import '../../SellerDetails/drone_rental_form.dart';
-import '../../SellerDetails/add_job_form.dart';
-import '../../feedback_form.dart';
 
+import '../../Sold_Product_Page.dart';
+import './BuyerProfilePage.dart';
+import '../../add_drone_form.dart';
+import '../../add_spare_parts.dart';
+import '../../add_accessories_form.dart';
+import '../../add_service_form.dart';
+import '../../add_hire_pilots_form.dart';
+import '../../drone_rental_form.dart';
+import '../../add_job_form.dart';
+import '../../Rejected_Products_Page.dart';
+import '../../Pending_Products_Page.dart';
+import '../../Approval_Products_Page.dart';
+import '../../Return_Products_Page.dart';
+import '../../feedback_form.dart';
 
 // Placeholder HomePage (replace with your actual Home Page)
 class HomePage extends StatelessWidget {
@@ -78,7 +78,7 @@ class _ProfilePageState extends State<ProfilePage> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) =>  BuyerProfilePage()),
+                MaterialPageRoute(builder: (context) => const BuyerProfilePage()),
               );
             },
             child: Container(
@@ -281,13 +281,13 @@ class _ProfilePageState extends State<ProfilePage> {
             buildSettingsRow(Icons.privacy_tip_outlined, "Privacy Policy", onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) =>  PrivacyPolicyPage()),
+                MaterialPageRoute(builder: (context) => const PrivacyPolicyPage()),
               );
             }),
             buildSettingsRow(Icons.feedback_outlined, "Send Feedback", onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) =>  FeedbackFormPage()),
+                MaterialPageRoute(builder: (context) => const FeedbackFormPage()),
               );
             }),
 
@@ -370,12 +370,9 @@ class _ProfilePageState extends State<ProfilePage> {
         } else if (openAddDroneRentalForm) {
           Navigator.push(context, MaterialPageRoute(builder: (_) => AddDroneRentalForm()));
         } else if (openAddAccessoryForm) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) =>  AddAccessoryForm()),
-          );
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddAccessoryForm()));
         } else if (openAddHirePilotsForm) {
-          Navigator.push(context, MaterialPageRoute(builder: (_) =>  AddHirePilotForm()));
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddHirePilotForm()));
         } else if (openAddJobsForm) {
           Navigator.push(context, MaterialPageRoute(builder: (_) => AddJobForm()));
         } else if (openAddServiceForm) {

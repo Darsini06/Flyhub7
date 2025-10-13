@@ -139,18 +139,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
 
             const SizedBox(height: 25),
 
-            // ================= Buyer Dashboard =================
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text("Buyer Dashboard",
-                    style:
-                    TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              ),
-            ),
-            const Divider(),
-
+            // ================= Dashboard =================
             buildDashboardRow("My Orders", Icons.shopping_bag_outlined),
             buildDashboardRow("Wishlist", Icons.favorite_border),
             buildDashboardRow(
@@ -166,7 +155,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
             buildDashboardRow(
               "Drone Rentals",
               Icons.flight_takeoff_outlined,
-                  onTap: () {
+              onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -175,9 +164,7 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
                 );
               },
             ),
-
             buildDashboardRow("Purchase History", Icons.history),
-            buildDashboardRow("Feedback", Icons.feedback_outlined),
 
             const SizedBox(height: 25),
 
@@ -199,16 +186,16 @@ class _BuyerProfilePageState extends State<BuyerProfilePage> {
               trailing: Switch(
                 value: notificationsEnabled,
                 activeColor: primaryColor,
-                onChanged: (val) =>
-                    setState(() => notificationsEnabled = val),
+                onChanged: (val) => setState(() => notificationsEnabled = val),
               ),
             ),
-            buildSettingsRow("Help & Support", icon: Icons.help_outline, onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const HelpAndSupportPage()),
-              );
-            }),
+            buildSettingsRow("Help & Support",
+                icon: Icons.help_outline, onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HelpAndSupportPage()),
+                  );
+                }),
             buildSettingsRow("Terms and Conditions",
                 icon: Icons.description_outlined, onTap: () {
                   Navigator.push(

@@ -1,228 +1,256 @@
+import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../CommonClass/ApiClass.dart';
 import '../../CommonClass/Utils.dart';
-import '../../MyDroneListScreen.dart';
-import '../Dynamichome.dart';
+import '../../BuyerDetails/MyCartPage.dart';
 
 class RentalsPage extends StatefulWidget {
+  const RentalsPage({Key? key}) : super(key: key);
+
   @override
   State<RentalsPage> createState() => _RentalsPageState();
 }
 
-class _RentalsPageState extends State<RentalsPage>
-    with TickerProviderStateMixin {
-  late TabController _mainTabController;
-  final List<String> subFilters = [
-    'Today',
-    'Professional',
-    'With Pilot',
-    'Insured',
-  ];
+class _RentalsPageState extends State<RentalsPage> {
   final ApiClass _apiClass = ApiClass();
+
   List<dynamic> droneList = [];
+  List<dynamic> filteredDrones = [];
+  final Set<int> favoriteItems = {};
+  final Map<int, dynamic> favoriteData = {};
+  int cartCount = 0;
+
+  final List<String> filters = ['All', 'Today', 'Professional', 'With Pilot', 'Insured'];
+  String selectedFilter = 'All';
+  String searchQuery = '';
+
+  final Color primaryColor = const Color(0xFF1A0A5B);
 
   @override
   void initState() {
     super.initState();
-    _mainTabController = TabController(length: 3, vsync: this);
+    _loadFavorites();
+    _loadCartCount();
     getDroneList();
   }
 
-  @override
-  void dispose() {
-    _mainTabController.dispose();
-    super.dispose();
+  Future<void> _loadCartCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('cart') ?? '[]';
+    final cartItems = jsonDecode(saved);
+    setState(() => cartCount = cartItems.length);
+  }
+
+  Future<void> _loadFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('wishlist');
+    if (saved != null) {
+      final decoded = jsonDecode(saved) as List;
+      for (var item in decoded) {
+        favoriteItems.add(item['id']);
+        favoriteData[item['id']] = item;
+      }
+      setState(() {});
+    }
+  }
+
+  Future<void> _saveFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('wishlist', jsonEncode(favoriteData.values.toList()));
   }
 
   Future<void> getDroneList() async {
     if (await Utils.checkInternetConnection()) {
       var response = await _apiClass.getDroneList("2");
-      print('Response from getDroneList: $response');
-
       if (response != null && response['status'] == 'success') {
         setState(() {
           droneList = response['items'] ?? [];
+          filteredDrones = droneList;
         });
-      } else {
-        print("API did not return success");
       }
-    } else {
-      print("No internet connection");
     }
   }
 
-  Widget buildSubFilterTabs() {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        itemCount: subFilters.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          return Container(
-            padding: EdgeInsets.symmetric(horizontal: 14,vertical: 10),
-            decoration: BoxDecoration(
-                color: Color(0xffF7F7F8),
-              borderRadius: BorderRadius.circular(16)
-            ),
-            child: Center(child: Text(subFilters[index],style: GoogleFonts.lexend(fontSize: 12,fontWeight: FontWeight.w500),)),
-          );
-        },
+  void applyFilter(String filter) {
+    setState(() {
+      selectedFilter = filter;
+      if (filter == 'All') {
+        filteredDrones = droneList;
+      } else if (filter == 'Insured') {
+        filteredDrones =
+            droneList.where((d) => (d['insurance'] ?? false) == true).toList();
+      } else if (filter == 'With Pilot') {
+        filteredDrones = droneList
+            .where((d) =>
+        (d['with_pilot'] ?? false) == true ||
+            (d['pilot']?.toString().toLowerCase() == 'yes'))
+            .toList();
+      } else if (filter == 'Professional') {
+        filteredDrones = droneList
+            .where((d) => d['type']?.toString().toLowerCase() == 'professional')
+            .toList();
+      } else if (filter == 'Today') {
+        filteredDrones = droneList
+            .where((d) => d['available_today']?.toString() == 'true')
+            .toList();
+      }
+    });
+  }
+
+  void _searchDrones(String query) {
+    setState(() {
+      searchQuery = query.toLowerCase();
+      filteredDrones = droneList
+          .where((d) =>
+      (d['model'] ?? '').toString().toLowerCase().contains(searchQuery) ||
+          (d['specs'] ?? '').toString().toLowerCase().contains(searchQuery))
+          .toList();
+    });
+  }
+
+  void openFilterDialog() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Wrap(
+            runSpacing: 10,
+            children: [
+              Text("Filter Drones",
+                  style: GoogleFonts.lexend(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
+              Wrap(
+                spacing: 10,
+                children: filters.map((filter) {
+                  bool isSelected = selectedFilter == filter;
+                  return ChoiceChip(
+                    label: Text(filter),
+                    selected: isSelected,
+                    onSelected: (_) {
+                      Navigator.pop(context);
+                      applyFilter(filter);
+                    },
+                    labelStyle: GoogleFonts.lexend(
+                        color: isSelected ? Colors.white : Colors.black),
+                    selectedColor: primaryColor,
+                    backgroundColor: const Color(0xffF1F1F1),
+                  );
+                }).toList(),
+              ),
+              Center(
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    applyFilter('All');
+                  },
+                  child: Text("Clear Filter",
+                      style: GoogleFonts.lexend(color: Colors.red)),
+                ),
+              )
+            ],
+          ),
+        );
+      },
     );
   }
 
   Widget buildRentalCard(Map<String, dynamic> drone) {
-    double screenWidth = MediaQuery.of(context).size.width;
+    final id = drone['id'] ?? drone.hashCode;
+    final isFav = favoriteItems.contains(id);
 
-    // Dynamic scaling factors
-    double imageHeight = screenWidth * 0.25;
     return Card(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      margin: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                // Image
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: CachedNetworkImage(
-                    imageUrl: drone['image1'],
-                    placeholder: (context, url) => SizedBox(
-                      height: imageHeight,
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                    errorWidget: (context, url, error) => Image.asset(
-                      'assets/images/MaskGroup34@2x.png',
-                      height: imageHeight,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                    height: imageHeight,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: Colors.green,
-                      border: Border.all(color: Colors.white, width: 0.5),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    child: Text(
-                      '9.2 km away',
-                      style: GoogleFonts.lexend(
-                        color: Colors.white,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 3,
+      margin: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              child: CachedNetworkImage(
+                imageUrl: drone['image1'] ?? '',
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: 180,
+                placeholder: (context, url) =>
+                const Center(child: CircularProgressIndicator()),
+                errorWidget: (context, url, error) =>
+                const Icon(Icons.error, size: 50),
+              ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 4),
-                Text(
-                  drone['model'] ?? 'Drone Name',
-                  style: GoogleFonts.lexend(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  drone['specs'] ?? 'Specifications',
-                  style: GoogleFonts.lexend(
-                    fontSize: 10,
-                    color: Colors.grey[700],
-                  ),
-                ),
-                SizedBox(height: 4),
-                Column(
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          '₹${drone['price_per_hour'] ?? '0'}',
-                          style: GoogleFonts.lexend(color: Colors.grey[700]),
-                        ),
-                        Text(
-                          '/hour',
-                          style: GoogleFonts.lexend(
-                            fontSize: 10,
-                            color: Colors.deepOrange,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(width: 10),
-                    Row(
-                      children: [
-                        Text(
-                          '₹${drone['price_per_day'] ?? '0'}',
-                          style: GoogleFonts.lexend(color: Colors.grey[700]),
-                        ),
-                        Text(
-                          '/day',
-                          style: GoogleFonts.lexend(
-                            fontSize: 10,
-                            color: Colors.deepOrange,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                SizedBox(height: 4),
-                if ((drone['insurance'] ?? false) == true)
-                  Row(
-                    children: [
-                      Icon(Icons.check_circle, size: 14, color: Colors.green),
-                      SizedBox(width: 4),
-                      Text(
-                        'Insurance',
-                        style: GoogleFonts.lexend(
-                          fontSize: 10,
-                          color: Colors.black,
-                        ),
-                      ),
+            Positioned(
+              right: 10,
+              top: 10,
+              child: GestureDetector(
+                onTap: () async {
+                  if (isFav) {
+                    favoriteItems.remove(id);
+                    favoriteData.remove(id);
+                  } else {
+                    favoriteItems.add(id);
+                    favoriteData[id] = drone;
+                  }
+                  await _saveFavorites();
+                  setState(() {});
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.9),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black26, blurRadius: 4)
                     ],
                   ),
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                     Icons.favorite ,
+
+                    size: 22,
+                  ),
+                ),
+              ),
+            )
+          ]),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(drone['model'] ?? 'Unnamed Drone',
+                    style: GoogleFonts.lexend(fontWeight: FontWeight.bold)),
+                Text(drone['specs'] ?? 'Specifications',
+                    style: GoogleFonts.lexend(color: Colors.grey[600])),
+                const SizedBox(height: 8),
+                Text("₹${drone['price_per_hour'] ?? 0}/hr",
+                    style: GoogleFonts.lexend(
+                        fontWeight: FontWeight.bold, color: primaryColor)),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
-                  height: 30,
+                  height: 36,
                   child: ElevatedButton(
-                    onPressed: () {
-
-                    },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple,
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [Text("Book Now", style: TextStyle(fontSize: 12,color: Colors.white))]),
-                  )
+                        backgroundColor: primaryColor,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8))),
+                    onPressed: () {},
+                    child: Text("Book Now",
+                        style: GoogleFonts.lexend(color: Colors.white)),
+                  ),
                 ),
               ],
             ),
-          ],
-        ),
+          )
+        ],
       ),
     );
   }
@@ -231,62 +259,144 @@ class _RentalsPageState extends State<RentalsPage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text('Drone Rentals', style: GoogleFonts.lexend()),
-        leading: GestureDetector(
-            onTap: (){
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => Dynamichome(selectedIndex: 0),
-                ),
-                    (Route<dynamic> route) => false,
-              );
-            },
-            child: Icon(Icons.arrow_back)),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        bottom: TabBar(
-          controller: _mainTabController,
-          labelColor: Color(0xff7057FF),
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: Color(0xff7057FF),
-          tabs: [
-            Tab(text: 'Available'),
-            Tab(text: 'My Bookings'),
-            Tab(text: 'Insurance'),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          SizedBox(height: 10),
-          buildSubFilterTabs(),
-          Expanded(
-            child: droneList.isEmpty
-                ? Center(child: Text("No drones available"))
-                : GridView.builder(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.68,
-                      /*mainAxisSpacing: 1,
-                      crossAxisSpacing: 1,*/
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: primaryColor,
+          onRefresh: getDroneList,
+          child: Column(
+            children: [
+              // AppBar replacement with back arrow
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: const Icon(Icons.arrow_back, color: Colors.black),
                     ),
-                    itemCount: droneList.length,
-                    itemBuilder: (context, index) {
-                      return buildRentalCard(droneList[index]);
-                    },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text("Drone Rentals",
+                          style: GoogleFonts.lexend(
+                              fontWeight: FontWeight.w600, fontSize: 20)),
+                    ),
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.favorite_border, color: Color(0xFF1A0A5B)),
+                          onPressed: () async {
+                            // Navigate to Wishlist if needed
+                          },
+                        ),
+                        Stack(
+                          children: [
+                            IconButton(
+                              icon: Icon(Icons.shopping_cart_outlined, color: primaryColor),
+                              onPressed: () async {
+                                await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const MyCartPage()));
+                                _loadCartCount();
+                              },
+                            ),
+                            if (cartCount > 0)
+                              Positioned(
+                                right: 6,
+                                top: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: BoxDecoration(
+                                    color: Colors.redAccent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  constraints:
+                                  const BoxConstraints(minWidth: 16, minHeight: 16),
+                                  child: Text('$cartCount',
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold),
+                                      textAlign: TextAlign.center),
+                                ),
+                              )
+                          ],
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.filter_list_rounded, color: primaryColor),
+                          onPressed: openFilterDialog,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              // Search Bar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: TextField(
+                  onChanged: _searchDrones,
+                  decoration: InputDecoration(
+                    hintText: "Search drones...",
+                    prefixIcon: Icon(Icons.search, color: primaryColor),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    filled: true,
+                    fillColor: Colors.grey[200],
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: 0, horizontal: 16),
                   ),
+                ),
+              ),
+              // Drone List/Grid
+              Expanded(
+                child: filteredDrones.isEmpty
+                    ? ListView(
+                  children: [
+                    SizedBox(
+                      height: MediaQuery.of(context).size.height - 150,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.airplanemode_inactive,
+                                size: 80, color: Colors.grey),
+                            const SizedBox(height: 10),
+                            Text("No drones available 😶",
+                                style: GoogleFonts.lexend(
+                                    color: Colors.grey[700],
+                                    fontWeight: FontWeight.w500)),
+                            if (selectedFilter != 'All')
+                              TextButton(
+                                onPressed: () => applyFilter('All'),
+                                child: Text("Clear Filter",
+                                    style: GoogleFonts.lexend(
+                                        color: primaryColor)),
+                              )
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+                    : GridView.builder(
+                  padding: const EdgeInsets.all(12),
+                  gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.75,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12),
+                  itemCount: filteredDrones.length,
+                  itemBuilder: (context, i) =>
+                      buildRentalCard(filteredDrones[i]),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Color(0xff7057FF),
-        shape: CircleBorder(),
-        onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => MyDroneListPage()));
-        },
-        child: Icon(Icons.add, color: Colors.white, size: 35),
+        ),
       ),
     );
   }

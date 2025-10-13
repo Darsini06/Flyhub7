@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "../styles/Page.css";
+import "../styles/Parts.css";
 
 const GRAPHQL_URL = "http://127.0.0.1:5001/graphql"; // Your GraphQL endpoint
 
@@ -114,12 +114,12 @@ function Parts() {
   if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
 
   return (
-    <div className="page">
+    <div className="part">
       <h2>🛠️ Parts Approval Dashboard</h2>
-      <div className="drone-cards">
+      <div className="part-cards">
         {parts.length === 0 && <p>No parts to approve.</p>}
         {parts.map((part) => (
-          <div key={part.id} className="drone-card">
+          <div key={part.id} className="part-card">
             <img src={part.image} alt={part.name} className="drone-image" />
             <h3>{part.name}</h3>
             <p><strong>Brand:</strong> {part.brand}</p>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "../styles/Approval.css"; // Create similar CSS as Rejected.css
+import "../styles/Approve.css"; // Create similar CSS as Rejected.css
 
 const GRAPHQL_URL = "http://127.0.0.1:5001/graphql";
 
@@ -143,7 +143,7 @@ function Approval() {
   if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
 
   return (
-    <div className="page">
+    <div className="approve">
       <h2>⏳ Pending Approvals</h2>
 
       <div className="type-buttons">

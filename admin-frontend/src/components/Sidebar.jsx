@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FaUserFriends, FaPlane, FaCogs, FaHome,FaTools,FaTimesCircle } from "react-icons/fa";
+import { FaUserFriends, FaPlane, FaCogs, FaHome,FaTools,FaTimesCircle,FaRegNewspaper,FaServicestack  } from "react-icons/fa";
 import "../styles/Sidebar.css";
 
 function Sidebar() {
@@ -13,6 +13,9 @@ function Sidebar() {
           <li><Link to="/reports">< FaPlane  /> Drones</Link></li>
            <li><Link to="/Parts"><FaCogs/> Parts</Link></li>
             <li><Link to="/accessories"><FaTools /> Accessories</Link></li>
+            <li><Link to="/regulatory"><FaRegNewspaper /> Regulatory</Link></li>
+            <li><Link to="/services"><FaServicestack /> Services</Link></li>
+            <li><Link to="/approval"><FaTimesCircle /> Approval</Link></li>
              <li><Link to="/rejected"><FaTimesCircle /> Rejected</Link></li>
             
           <li><Link to="/settings"><FaCogs /> Settings</Link></li>

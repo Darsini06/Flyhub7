@@ -4,6 +4,8 @@ import '../HomeScreen/Dynamichome.dart';
 class RegisterPage extends StatelessWidget {
   const RegisterPage({super.key});
 
+  static const Color themeColor = Color(0xFF1A0A5B); // FlyHub Deep Violet
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -21,7 +23,11 @@ class RegisterPage extends StatelessWidget {
                 SizedBox(height: screenHeight * 0.08),
                 const Text(
                   "Create Account",
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: themeColor,
+                  ),
                 ),
                 const SizedBox(height: 30),
 
@@ -29,7 +35,11 @@ class RegisterPage extends StatelessWidget {
                 TextField(
                   decoration: InputDecoration(
                     hintText: "First Name",
-                    prefixIcon: const Icon(Icons.person_outline),
+                    prefixIcon: const Icon(Icons.person_outline, color: themeColor),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: themeColor),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -41,7 +51,11 @@ class RegisterPage extends StatelessWidget {
                 TextField(
                   decoration: InputDecoration(
                     hintText: "Last Name",
-                    prefixIcon: const Icon(Icons.person_outline),
+                    prefixIcon: const Icon(Icons.person_outline, color: themeColor),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: themeColor),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -53,7 +67,11 @@ class RegisterPage extends StatelessWidget {
                 TextField(
                   decoration: InputDecoration(
                     hintText: "Email",
-                    prefixIcon: const Icon(Icons.email_outlined),
+                    prefixIcon: const Icon(Icons.email_outlined, color: themeColor),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: themeColor),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -66,7 +84,11 @@ class RegisterPage extends StatelessWidget {
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: "Password",
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(Icons.lock_outline, color: themeColor),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: themeColor),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -74,7 +96,7 @@ class RegisterPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 25),
 
-                // ✅ Register button now navigates to Dynamichome
+                // Register button
                 ElevatedButton(
                   onPressed: () {
                     Navigator.pushReplacement(
@@ -85,7 +107,7 @@ class RegisterPage extends StatelessWidget {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
+                    backgroundColor: themeColor,
                     minimumSize: const Size(double.infinity, 50),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -118,7 +140,7 @@ class RegisterPage extends StatelessWidget {
                       child: const Text(
                         "Login here",
                         style: TextStyle(
-                          color: Colors.purple,
+                          color: themeColor,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

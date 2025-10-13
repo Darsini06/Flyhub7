@@ -110,7 +110,7 @@ const query = `
   if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
 
   return (
-    <div className="page">
+    <div className="rejected">
       <h2>🚫 Rejected Items</h2>
 
       <div className="type-buttons">

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../HomeScreen/Dynamichome.dart';
-import 'RegisterPage.dart';
+import 'BuyerRegisterPage.dart';
 
 class LoginPage extends StatelessWidget {
   final String? logoPath;
   const LoginPage({super.key, this.logoPath});
+
+  static const Color themeColor = Color(0xFF1A0A5B); // FlyHub Deep Violet
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,11 @@ class LoginPage extends StatelessWidget {
 
                 const Text(
                   "Welcome Back",
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: themeColor, // theme color
+                  ),
                 ),
                 const SizedBox(height: 30),
 
@@ -32,7 +38,11 @@ class LoginPage extends StatelessWidget {
                 TextField(
                   decoration: InputDecoration(
                     hintText: "Name",
-                    prefixIcon: const Icon(Icons.person_outline),
+                    prefixIcon: const Icon(Icons.person_outline, color: themeColor),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: themeColor),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -44,7 +54,11 @@ class LoginPage extends StatelessWidget {
                 TextField(
                   decoration: InputDecoration(
                     hintText: "Email",
-                    prefixIcon: const Icon(Icons.email_outlined),
+                    prefixIcon: const Icon(Icons.email_outlined, color: themeColor),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: themeColor),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -57,7 +71,11 @@ class LoginPage extends StatelessWidget {
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: "Password",
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(Icons.lock_outline, color: themeColor),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: themeColor),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -76,7 +94,7 @@ class LoginPage extends StatelessWidget {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
+                    backgroundColor: themeColor,
                     minimumSize: const Size(double.infinity, 50),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -109,7 +127,7 @@ class LoginPage extends StatelessWidget {
                       child: const Text(
                         "Register here",
                         style: TextStyle(
-                          color: Colors.purple,
+                          color: themeColor,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
