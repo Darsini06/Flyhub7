@@ -8,12 +8,12 @@ export const droneTypeDefs = gql`
 
   type Drone {
     id: ID!
-    droneId: String        # Custom Drone ID
+    droneId: String
     name: String!
     brand: String!
     uin: String
     price: Float!
-    description: String!
+    description: String
     image: String
     status: String!
     quantity: Int
@@ -30,6 +30,7 @@ export const droneTypeDefs = gql`
     image: String
     status: String
     quantity: Int
+    sellerId: ID!
   }
 
   type Query {
@@ -43,10 +44,8 @@ export const droneTypeDefs = gql`
     updateDrone(id: ID!, input: DroneInput!): Drone
     deleteDrone(id: ID!): Drone
     updateDroneStatus(id: ID!, status: String!): Drone
-
     addToWishlistDrone(droneId: ID!, userId: ID!): Drone
     removeFromWishlistDrone(droneId: ID!, userId: ID!): Drone
-
     assignSellerToDrone(droneId: ID!, sellerId: ID!): Drone
   }
 `;

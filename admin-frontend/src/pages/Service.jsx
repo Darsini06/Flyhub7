@@ -18,6 +18,7 @@ function Services() {
         query {
           services {
             id
+            serviceId
             name
             specificDrone
             experience
@@ -25,6 +26,7 @@ function Services() {
             description
             price
             image
+            quantity
             status
           }
         }
@@ -52,10 +54,7 @@ function Services() {
   const handleApproval = async (id, status) => {
     const mutation = `
       mutation {
-        updateService(
-          id: "${id}",
-          input: { status: "${status}" }
-        ) {
+        updateServiceStatus(id: "${id}", status: "${status}") {
           id
           status
         }
@@ -92,10 +91,12 @@ function Services() {
         {services.length === 0 && <p>No services to approve.</p>}
         {services.map((service) => (
           <div key={service.id} className="service-card">
-              <img src={service.image} alt={service.name} className="drone-image" />
+            <img src={service.image} alt={service.name} className="drone-image" />
             <h3>{service.name}</h3>
+            <p><strong>Service ID:</strong> {service.serviceId}</p>
             <p><strong>Specification:</strong> {service.specificDrone}</p>
             <p><strong>Experience:</strong> {service.experience} years</p>
+            <p><strong>Quantity:</strong> {service.quantity}</p>
             <p><strong>Location:</strong> {service.location}</p>
             <p><strong>Price:</strong> ${service.price}</p>
             <p><strong>Description:</strong> {service.description}</p>
@@ -103,12 +104,8 @@ function Services() {
 
             {service.status?.toLowerCase() === "pending" && (
               <div className="actions">
-                <button onClick={() => handleApproval(service.id, "approved")}>
-                  ✅ Approve
-                </button>
-                <button onClick={() => handleApproval(service.id, "rejected")}>
-                  ❌ Reject
-                </button>
+                <button onClick={() => handleApproval(service.id, "approved")}>✅ Approve</button>
+                <button onClick={() => handleApproval(service.id, "rejected")}>❌ Reject</button>
               </div>
             )}
           </div>

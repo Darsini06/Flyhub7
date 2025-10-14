@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../DroneDetailPage.dart';
+import '../../BuyerDetails/MyCartPage.dart';
 
 class MarketPage extends StatefulWidget {
   @override
@@ -19,14 +21,27 @@ class _MarketPageState extends State<MarketPage>
   List<dynamic> accessories = [];
 
   bool isLoading = true;
+  String selectedPriceFilter = 'None';
+  // final String backendUrl = 'http://192.168.0.103:5001/graphql';
+  final String backendUrl = 'http://192.168.137.1:5001/graphql';
+  final Set<int> favoriteItems = {};
+  final Map<int, dynamic> favoriteData = {};
 
-  // Backend URL
-  final String backendUrl = "http://192.168.1.110:5001/graphql";
+  int cartCount = 0;
+
+  String searchQuery = '';
+  List<dynamic> filteredDrones = [];
+  List<dynamic> filteredParts = [];
+  List<dynamic> filteredAccessories = [];
+
+  final Color primaryColor = const Color(0xFF1A0A5B); // 🎨 Theme color
 
   @override
   void initState() {
     super.initState();
     _mainTabController = TabController(length: 3, vsync: this);
+    _loadFavorites();
+    _loadCartCount();
   }
 
   @override
@@ -41,146 +56,456 @@ class _MarketPageState extends State<MarketPage>
     super.dispose();
   }
 
-  // GraphQL queries
-  final String getDronesQuery = '''
-    query {
-      drones {
-        id
-        name
-        brand
-        price
-        description
-        image
-        status
-      }
-    }
-  ''';
+  Future<void> _loadCartCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('cart') ?? '[]';
+    final cartItems = jsonDecode(saved);
+    setState(() => cartCount = cartItems.length);
+  }
 
-  final String getPartsQuery = '''
-    query {
-      parts {
-        id
-        name
-        brand
-        price
-        description
-        image
-        status
+  Future<void> _loadFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('wishlist');
+    if (saved != null) {
+      final decoded = jsonDecode(saved) as List;
+      for (var item in decoded) {
+        favoriteItems.add(item['id']);
+        favoriteData[item['id']] = item;
       }
+      setState(() {});
     }
-  ''';
+  }
 
-  final String getAccessoriesQuery = '''
-    query {
-      accessories {
-        id
-        name
-        brand
-        price
-        description
-        image
-        status
-      }
-    }
-  ''';
+  Future<void> _saveFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('wishlist', jsonEncode(favoriteData.values.toList()));
+  }
+
+  final String getDronesQuery =
+      '''query { drones { id name brand price description image status } }''';
+  final String getPartsQuery =
+      '''query { parts { id name brand price description image status } }''';
+  final String getAccessoriesQuery =
+      '''query { accessories { id name brand price description image status } }''';
 
   Future<void> fetchAllData() async {
     setState(() => isLoading = true);
-
     try {
       final HttpLink httpLink = HttpLink(backendUrl);
-
       final GraphQLClient client = GraphQLClient(
         cache: GraphQLCache(store: InMemoryStore()),
         link: httpLink,
       );
 
-      // Fetch drones
-      final droneResult = await client
-          .query(
-            QueryOptions(
-              document: gql(getDronesQuery),
-              fetchPolicy: FetchPolicy.noCache,
-            ),
-          )
-          .timeout(Duration(seconds: 15));
+      final dronesRes = await client.query(
+        QueryOptions(
+          document: gql(getDronesQuery),
+          fetchPolicy: FetchPolicy.noCache,
+        ),
+      );
+      final partsRes = await client.query(
+        QueryOptions(
+          document: gql(getPartsQuery),
+          fetchPolicy: FetchPolicy.noCache,
+        ),
+      );
+      final accRes = await client.query(
+        QueryOptions(
+          document: gql(getAccessoriesQuery),
+          fetchPolicy: FetchPolicy.noCache,
+        ),
+      );
 
-      if (droneResult.hasException) {
-        print("❌ Drone GraphQL Error: ${droneResult.exception}");
-      } else {
-        final allDrones = droneResult.data?['drones'] ?? [];
-        drones = allDrones.where((d) => d['status'] == 'approved').toList();
-      }
+      setState(() {
+        drones = dronesRes.data?['drones'] ?? [];
+        parts = partsRes.data?['parts'] ?? [];
+        accessories = accRes.data?['accessories'] ?? [];
 
-      // Fetch parts
-      final partsResult = await client
-          .query(
-            QueryOptions(
-              document: gql(getPartsQuery),
-              fetchPolicy: FetchPolicy.noCache,
-            ),
-          )
-          .timeout(Duration(seconds: 15));
+        filteredDrones = drones;
+        filteredParts = parts;
+        filteredAccessories = accessories;
 
-      if (partsResult.hasException) {
-        print("❌ Parts GraphQL Error: ${partsResult.exception}");
-      } else {
-        final allParts = partsResult.data?['parts'] ?? [];
-        parts = allParts.where((p) => p['status'] == 'approved').toList();
-      }
-
-      // Fetch accessories
-      final accessoriesResult = await client
-          .query(
-            QueryOptions(
-              document: gql(getAccessoriesQuery),
-              fetchPolicy: FetchPolicy.noCache,
-            ),
-          )
-          .timeout(Duration(seconds: 15));
-
-      if (accessoriesResult.hasException) {
-        print("❌ Accessories GraphQL Error: ${accessoriesResult.exception}");
-      } else {
-        final allAccessories = accessoriesResult.data?['accessories'] ?? [];
-        accessories = allAccessories
-            .where((a) => a['status'] == 'approved')
-            .toList();
-      }
-
-      setState(() => isLoading = false);
+        isLoading = false;
+      });
     } catch (e) {
-      print("❌ Exception while fetching data: $e");
+      print("❌ Error fetching data: $e");
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Exception: $e")));
+      ).showSnackBar(SnackBar(content: Text("Error: $e")));
       setState(() => isLoading = false);
     }
   }
 
-  Widget buildSubFilterTabs() {
-    final List<String> subFilters = ['Under 50K', 'DJI', 'Camera', 'Racing'];
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        itemCount: subFilters.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10),
+  void _searchProducts(String query) {
+    setState(() {
+      searchQuery = query.toLowerCase();
+      filteredDrones = drones
+          .where(
+            (item) =>
+                item['name'].toString().toLowerCase().contains(searchQuery) ||
+                item['brand'].toString().toLowerCase().contains(searchQuery),
+          )
+          .toList();
+      filteredParts = parts
+          .where(
+            (item) =>
+                item['name'].toString().toLowerCase().contains(searchQuery) ||
+                item['brand'].toString().toLowerCase().contains(searchQuery),
+          )
+          .toList();
+      filteredAccessories = accessories
+          .where(
+            (item) =>
+                item['name'].toString().toLowerCase().contains(searchQuery) ||
+                item['brand'].toString().toLowerCase().contains(searchQuery),
+          )
+          .toList();
+    });
+  }
+
+  void _showFilterBottomSheet(
+    Function(List<dynamic>) onUpdate,
+    List<dynamic> items,
+  ) {
+    final brands = items
+        .map((item) => item['brand'])
+        .where((brand) => brand != null && brand.toString().trim().isNotEmpty)
+        .toSet()
+        .toList();
+
+    String selectedFilterType = 'Price';
+    List<String> selectedBrands = [];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 50,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[400],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Price'),
+                        selected: selectedFilterType == 'Price',
+                        selectedColor: primaryColor,
+                        labelStyle: TextStyle(
+                          color: selectedFilterType == 'Price'
+                              ? Colors.white
+                              : Colors.black,
+                        ),
+                        onSelected: (_) =>
+                            setModalState(() => selectedFilterType = 'Price'),
+                      ),
+                      const SizedBox(width: 12),
+                      ChoiceChip(
+                        label: const Text('Brand'),
+                        selected: selectedFilterType == 'Brand',
+                        selectedColor: primaryColor,
+                        labelStyle: TextStyle(
+                          color: selectedFilterType == 'Brand'
+                              ? Colors.white
+                              : Colors.black,
+                        ),
+                        onSelected: (_) =>
+                            setModalState(() => selectedFilterType = 'Brand'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  if (selectedFilterType == 'Price')
+                    Column(
+                      children: [
+                        for (var option in [
+                          'None',
+                          'Low to High',
+                          'High to Low',
+                        ])
+                          ListTile(
+                            leading: Icon(
+                              option == 'Low to High'
+                                  ? Icons.arrow_upward
+                                  : option == 'High to Low'
+                                  ? Icons.arrow_downward
+                                  : Icons.filter_alt_outlined,
+                              color: Colors.black87,
+                            ),
+                            title: Text(
+                              option,
+                              style: GoogleFonts.lexend(fontSize: 15),
+                            ),
+                            onTap: () {
+                              Navigator.pop(context);
+                              _applyFilter(option, items, onUpdate);
+                            },
+                            selected: selectedPriceFilter == option,
+                          ),
+                      ],
+                    ),
+                  if (selectedFilterType == 'Brand')
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (brands.isEmpty)
+                          Text(
+                            "No brands found 😶",
+                            style: GoogleFonts.lexend(color: Colors.grey),
+                          ),
+                        if (brands.isNotEmpty)
+                          ...brands.map((brand) {
+                            final isSelected = selectedBrands.contains(brand);
+                            return CheckboxListTile(
+                              activeColor: primaryColor,
+                              value: isSelected,
+                              title: Text(
+                                brand,
+                                style: GoogleFonts.lexend(fontSize: 15),
+                              ),
+                              onChanged: (checked) {
+                                setModalState(() {
+                                  if (checked == true) {
+                                    selectedBrands.add(brand);
+                                  } else {
+                                    selectedBrands.remove(brand);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
+                        const Divider(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton.icon(
+                              onPressed: () async {
+                                setModalState(() => selectedBrands.clear());
+                                Navigator.pop(context);
+                                await fetchAllData();
+                              },
+                              icon: const Icon(
+                                Icons.clear_all,
+                                color: Colors.redAccent,
+                              ),
+                              label: Text(
+                                "Clear",
+                                style: GoogleFonts.lexend(
+                                  color: Colors.redAccent,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: primaryColor,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              onPressed: () {
+                                if (selectedBrands.isEmpty) {
+                                  onUpdate(items);
+                                } else {
+                                  final filtered = items
+                                      .where(
+                                        (item) => selectedBrands.contains(
+                                          item['brand'],
+                                        ),
+                                      )
+                                      .toList();
+                                  onUpdate(filtered);
+                                }
+                                Navigator.pop(context);
+                              },
+                              icon: const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                              ),
+                              label: Text(
+                                "Apply",
+                                style: GoogleFonts.lexend(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _applyFilter(
+    String label,
+    List<dynamic> items,
+    Function(List<dynamic>) onUpdate,
+  ) {
+    setState(() {
+      selectedPriceFilter = label;
+      var sorted = List.from(items);
+      if (label == 'Low to High') {
+        sorted.sort((a, b) => (a['price'] ?? 0).compareTo(b['price'] ?? 0));
+      } else if (label == 'High to Low') {
+        sorted.sort((a, b) => (b['price'] ?? 0).compareTo(a['price'] ?? 0));
+      }
+      onUpdate(sorted);
+    });
+  }
+
+  Widget buildTabView(List<dynamic> items) {
+    if (items.isEmpty) {
+      return const Center(child: Text("No products found 😶"));
+    }
+
+    return RefreshIndicator(
+      onRefresh: fetchAllData, // ✅ Pull-to-refresh
+      child: GridView.builder(
+        padding: const EdgeInsets.all(12),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.65,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+        ),
+        itemCount: items.length,
         itemBuilder: (context, index) {
-          return Container(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: Color(0xffF7F7F8),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Center(
-              child: Text(
-                subFilters[index],
-                style: GoogleFonts.lexend(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+          final item = items[index];
+          final id = item['id'];
+          final isFav = favoriteItems.contains(id);
+
+          return GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DroneDetailPage(drone: item, Drone: null),
                 ),
+              );
+            },
+            child: Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              elevation: 3,
+              child: Stack(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(12),
+                          ),
+                          child: CachedNetworkImage(
+                            imageUrl: item['image'] ?? '',
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            placeholder: (context, url) => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.error),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item['name'] ?? '',
+                              style: GoogleFonts.lexend(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              item['brand'] ?? '',
+                              style: GoogleFonts.lexend(
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Row(
+                              children: List.generate(
+                                5,
+                                (index) => const Icon(
+                                  Icons.star,
+                                  size: 15,
+                                  color: Colors.orangeAccent,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              "₹${item['price'] ?? 0}",
+                              style: GoogleFonts.lexend(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: GestureDetector(
+                      onTap: () async {
+                        if (isFav) {
+                          favoriteItems.remove(id);
+                          favoriteData.remove(id);
+                        } else {
+                          favoriteItems.add(id);
+                          favoriteData[id] = item;
+                        }
+                        await _saveFavorites();
+                        setState(() {});
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.9),
+                          boxShadow: [
+                            BoxShadow(color: Colors.black26, blurRadius: 4),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(
+                          Icons.favorite_border,
+                          color: Color(0xFF1A0A5B),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -189,134 +514,165 @@ class _MarketPageState extends State<MarketPage>
     );
   }
 
-  Widget buildMarketCard(Map<String, dynamic> item) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double imageHeight = screenWidth * 0.25;
-    double padding = screenWidth * 0.025;
-    double iconSize = screenWidth * 0.04;
-
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => DroneDetailPage(drone: item, Drone: null),
-          ),
-        );
-      },
-      child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        margin: EdgeInsets.symmetric(horizontal: padding, vertical: padding),
-        elevation: 4,
-        child: Padding(
-          padding: EdgeInsets.all(padding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: CachedNetworkImage(
-                  imageUrl: item['image'] ?? '',
-                  placeholder: (_, __) => Container(
-                    height: imageHeight,
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  errorWidget: (_, __, ___) => Container(
-                    height: imageHeight,
-                    color: Colors.grey[200],
-                    child: Icon(Icons.broken_image),
-                  ),
-                  height: imageHeight,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                item['name'] ?? 'Name',
-                style: GoogleFonts.lexend(fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 2),
-              Text(
-                item['brand'] ?? '',
-                style: GoogleFonts.lexend(color: Colors.grey[600]),
-              ),
-              SizedBox(height: 4),
-              Row(
-                children: List.generate(
-                  5,
-                  (index) =>
-                      Icon(Icons.star, size: iconSize, color: Colors.orange),
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                "₹${item['price'].toString()}",
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget buildTabView(List<dynamic> items) {
-    if (items.isEmpty) return Center(child: Text("No items available"));
-    return Column(
-      children: [
-        buildSubFilterTabs(),
-        Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.all(8),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.78,
-            ),
-            itemCount: items.length,
-            itemBuilder: (context, index) {
-              return buildMarketCard(items[index]);
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text('Drone Rentals', style: GoogleFonts.lexend()),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        bottom: TabBar(
-          controller: _mainTabController,
-          labelColor: Color(0xff7057FF),
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: Color(0xff7057FF),
-          tabs: [
-            Tab(text: 'All Drones'),
-            Tab(text: 'Parts'),
-            Tab(text: 'Accessories'),
-          ],
+      body: SafeArea(
+        child: DefaultTabController(
+          length: 3,
+          child: NestedScrollView(
+            headerSliverBuilder: (_, __) => [
+              SliverAppBar(
+                pinned: true,
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.black,
+                title: Text(
+                  "Products",
+                  style: GoogleFonts.lexend(fontWeight: FontWeight.w600),
+                ),
+                actions: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.favorite_border,
+                      color: Color(0xFF1A0A5B),
+                    ),
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => MyCartPage()),
+                      );
+                    },
+                  ),
+                  Stack(
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          Icons.shopping_cart_outlined,
+                          color: primaryColor,
+                        ),
+                        onPressed: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const MyCartPage(),
+                            ),
+                          );
+                          _loadCartCount();
+                        },
+                      ),
+                      if (cartCount > 0)
+                        Positioned(
+                          right: 6,
+                          top: 6,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            child: Text(
+                              '$cartCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.filter_list_rounded, color: primaryColor),
+                    onPressed: () {
+                      int tab = _mainTabController.index;
+                      List<dynamic> current = tab == 0
+                          ? drones
+                          : tab == 1
+                          ? parts
+                          : accessories;
+                      _showFilterBottomSheet((sorted) {
+                        setState(() {
+                          if (tab == 0) filteredDrones = sorted;
+                          if (tab == 1) filteredParts = sorted;
+                          if (tab == 2) filteredAccessories = sorted;
+                        });
+                      }, current);
+                    },
+                  ),
+                ],
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(100),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: TextField(
+                          onChanged: _searchProducts,
+                          decoration: InputDecoration(
+                            hintText: "Search by name or brand...",
+                            prefixIcon: Icon(Icons.search, color: primaryColor),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: Colors.grey[200],
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0,
+                              horizontal: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                      TabBar(
+                        controller: _mainTabController,
+                        labelColor: primaryColor,
+                        unselectedLabelColor: Color(0xFF1A0A5B),
+                        indicatorColor: primaryColor,
+                        tabs: const [
+                          Tab(text: 'All Drones'),
+                          Tab(text: 'Parts'),
+                          Tab(text: 'Accessories'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            body: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : TabBarView(
+                    controller: _mainTabController,
+                    children: [
+                      buildTabView(
+                        filteredDrones.isEmpty && searchQuery.isEmpty
+                            ? drones
+                            : filteredDrones,
+                      ),
+                      buildTabView(
+                        filteredParts.isEmpty && searchQuery.isEmpty
+                            ? parts
+                            : filteredParts,
+                      ),
+                      buildTabView(
+                        filteredAccessories.isEmpty && searchQuery.isEmpty
+                            ? accessories
+                            : filteredAccessories,
+                      ),
+                    ],
+                  ),
+          ),
         ),
-      ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _mainTabController,
-              children: [
-                buildTabView(drones),
-                buildTabView(parts),
-                buildTabView(accessories),
-              ],
-            ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Color(0xff7057FF),
-        onPressed: fetchAllData,
-        child: Icon(Icons.refresh, color: Colors.white),
       ),
     );
   }

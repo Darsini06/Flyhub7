@@ -1,4 +1,4 @@
-import Accessory from "../models/Accessories.js";
+import {Accessory} from "../models/Accessories.js";
 
 export const accessoryResolvers = {
   Query: {

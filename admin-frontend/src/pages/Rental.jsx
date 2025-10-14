@@ -17,12 +17,14 @@ function Rentals() {
         query {
           rentals {
             id
+            rentalId       # Added rentalId
             name
             brand
             location
             pricePerHour
             pricePerDay
             description
+            quantity       # Added quantity
             image
             status
           }
@@ -90,10 +92,12 @@ function Rentals() {
         {rentals.length === 0 && <p>No rentals to approve.</p>}
         {rentals.map((rental) => (
           <div key={rental.id} className="rental-card">
-                <img src={rental.image} alt={rental.name} className="drone-image" />
+            <img src={rental.image} alt={rental.name} className="drone-image" />
             <h3>{rental.name}</h3>
+            <p><strong>Rental ID:</strong> {rental.rentalId}</p>
             <p><strong>Brand:</strong> {rental.brand}</p>
             <p><strong>Location:</strong> {rental.location}</p>
+            <p><strong>Quantity:</strong> {rental.quantity}</p>   {/* Display quantity */}
             <p><strong>Price/Hour:</strong> ${rental.pricePerHour}</p>
             <p><strong>Price/Day:</strong> ${rental.pricePerDay}</p>
             <p><strong>Description:</strong> {rental.description}</p>

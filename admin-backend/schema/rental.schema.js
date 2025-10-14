@@ -3,14 +3,18 @@ import { gql } from 'apollo-server-express';
 export const rentalTypeDefs = gql`
   type Rental {
     id: ID!
+    rentalId: String     # Auto-generated
     name: String!
     brand: String
     location: String
     pricePerHour: Float!
     pricePerDay: Float!
     description: String
-    status: String
     image: String
+    quantity: Int!
+    status: String
+    sellerId: ID!
+    sellerCustomId: String
     createdAt: String
     updatedAt: String
   }
@@ -23,7 +27,8 @@ export const rentalTypeDefs = gql`
     pricePerDay: Float!
     description: String
     image: String
-    status: String
+    quantity: Int
+    sellerId: ID!
   }
 
   type Query {

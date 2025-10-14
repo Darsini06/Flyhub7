@@ -18,6 +18,7 @@ function Users() {
         query {
           drones {
             id
+            droneId
             name
             brand
             uin
@@ -42,11 +43,11 @@ function Users() {
         if (result.errors) {
           setError(result.errors[0].message);
         } else {
-          const rejectedDrones = JSON.parse(localStorage.getItem("rejectedDrones")) || [];
+          const rejectedDrones =
+            JSON.parse(localStorage.getItem("rejectedDrones")) || [];
           const filteredDrones = result.data.drones.filter(
             (drone) => !rejectedDrones.some((d) => d.id === drone.id)
           );
-
           setDrones(filteredDrones);
         }
       } catch (err) {
@@ -91,10 +92,14 @@ function Users() {
         );
 
         if (status === "rejected") {
-          const storedRejected = JSON.parse(localStorage.getItem("rejectedDrones")) || [];
+          const storedRejected =
+            JSON.parse(localStorage.getItem("rejectedDrones")) || [];
           if (!storedRejected.find((d) => d.id === updatedDrone.id)) {
             storedRejected.push(updatedDrone);
-            localStorage.setItem("rejectedDrones", JSON.stringify(storedRejected));
+            localStorage.setItem(
+              "rejectedDrones",
+              JSON.stringify(storedRejected)
+            );
           }
         }
       }
@@ -113,14 +118,22 @@ function Users() {
         {drones.length === 0 && <p>No drones to approve.</p>}
         {drones.map((drone) => (
           <div key={drone.id} className="drone-card">
-            <img src={drone.image} alt={drone.name} className="drone-image" />
+            <img
+              src={drone.image}
+              alt={drone.name}
+              className="drone-image"
+            />
             <h3>{drone.name}</h3>
+
+            {/* ✅ Added Drone ID and Quantity */}
+            <p><strong>Drone ID:</strong> {drone.droneId}</p>
+            <p><strong>Quantity:</strong> {drone.quantity}</p>
+
             <p><strong>Brand:</strong> {drone.brand}</p>
             <p><strong>UIN Number:</strong> {drone.uin}</p>
             <p><strong>Price:</strong> ${drone.price}</p>
             <p><strong>Description:</strong> {drone.description}</p>
             <p><strong>Status:</strong> {drone.status}</p>
-            <p><strong>Quantity:</strong> {drone.quantity}</p>
 
             {drone.status.toLowerCase() === "pending" && (
               <div className="actions">

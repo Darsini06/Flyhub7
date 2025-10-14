@@ -4,10 +4,7 @@ export const partResolvers = {
   Query: {
     parts: async () => {
       const parts = await Part.find();
-      return parts.map((p) => ({
-        id: p._id.toString(),   // ✅ convert _id → id
-        ...p._doc,
-      }));
+      return parts.map(p => ({ id: p._id.toString(), ...p._doc }));
     },
     part: async (_, { id }) => {
       const p = await Part.findById(id);
@@ -15,30 +12,15 @@ export const partResolvers = {
     },
     rejectedParts: async () => {
       const parts = await Part.find({ status: "rejected" });
-      return parts.map((p) => ({
-        id: p._id.toString(),
-        ...p._doc,
-      }));
+      return parts.map(p => ({ id: p._id.toString(), ...p._doc }));
     },
   },
 
   Mutation: {
     createPart: async (_, { input }) => {
-      try {
-        const part = new Part({
-          ...input,
-          status: "pending", // Default status
-        });
-
-        const saved = await part.save();
-        return {
-          id: saved._id.toString(),
-          ...saved._doc,
-        };
-      } catch (err) {
-        console.error("❌ Error creating part:", err);
-        throw new Error("Failed to create part");
-      }
+      const part = new Part({ ...input, status: "pending" });
+      const saved = await part.save();
+      return { id: saved._id.toString(), ...saved._doc };
     },
 
     updatePart: async (_, { id, input }) => {
@@ -54,10 +36,7 @@ export const partResolvers = {
     deletePart: async (_, { id }) => {
       const deleted = await Part.findByIdAndDelete(id);
       if (!deleted) throw new Error("Part not found");
-      return {
-        id: deleted._id.toString(),
-        ...deleted._doc,
-      };
+      return { id: deleted._id.toString(), ...deleted._doc };
     },
   },
 };
