@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flyhub/Help_Support_Page.dart';
-import 'package:flyhub/HomeScreen/Bottoms/SellerPersonalDetail.dart';
 import 'package:flyhub/PrivacyPolicy.dart';
 import 'package:flyhub/Terms_Conditions.dart';
 
@@ -19,6 +18,8 @@ import '../../Pending_Products_Page.dart';
 import '../../Approval_Products_Page.dart';
 import '../../Return_Products_Page.dart';
 import '../../feedback_form.dart';
+import '../../TrustedForm.dart';
+import 'SellerPersonalDetail.dart';
 
 // Placeholder HomePage (replace with your actual Home Page)
 class HomePage extends StatelessWidget {
@@ -233,6 +234,12 @@ class _ProfilePageState extends State<ProfilePage> {
               title: "Return Products",
               page: const ReturnedProductsPage(),
             ),
+            buildListTile(
+              context,
+              icon: Icons.verified_outlined,
+              title: "Trusted Products",
+              page: TrustedForm(),
+            ),
 
             const SizedBox(height: 25),
             _buildSectionTitle("Seller Dashboard"),
@@ -240,11 +247,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
             buildAddRow("Add Drone (Sell)", context, openAddDroneForm: true),
             buildAddRow("Add Drone (Rental)", context, openAddDroneRentalForm: true),
-            buildAddRow("Add Jobs", context, openAddJobsForm: true),
-            buildAddRow("Add Hire Pilots", context, openAddHirePilotsForm: true),
-            buildAddRow("Add Service", context, openAddServiceForm: true),
             buildAddRow("Add Spare Parts", context, openAddSpareForm: true),
             buildAddRow("Add Accessories", context, openAddAccessoryForm: true),
+            buildAddRow("Add Service", context, openAddServiceForm: true),
+            buildAddRow("Add Hire Pilots", context, openAddHirePilotsForm: true),
+            buildAddRow("Add Jobs", context, openAddJobsForm: true),
+
 
             const SizedBox(height: 25),
             _buildSectionTitle("Account Settings"),
@@ -365,10 +373,10 @@ class _ProfilePageState extends State<ProfilePage> {
       onTap: () {
         if (openAddDroneForm) {
           Navigator.push(context, MaterialPageRoute(builder: (_) => AddDroneForm()));
+        }  else if (openAddDroneRentalForm) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddDroneRentalForm()));
         } else if (openAddSpareForm) {
           Navigator.push(context, MaterialPageRoute(builder: (_) => AddSparePartForm()));
-        } else if (openAddDroneRentalForm) {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => AddDroneRentalForm()));
         } else if (openAddAccessoryForm) {
           Navigator.push(context, MaterialPageRoute(builder: (_) => AddAccessoryForm()));
         } else if (openAddHirePilotsForm) {
