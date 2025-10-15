@@ -1,12 +1,16 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flyhub/PilotRegistration.dart';
+import '../../pilotBookNow.dart' hide PilotBookNowPage;
+import '../../PilotBookNow.dart'; // Import the booking page
+import '../../BuyerDetails/MyCartPage.dart';
 import '../Dynamichome.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../BuyerDetails/MyCartPage.dart';
 
 class PilotFavoritesPage extends StatelessWidget {
   const PilotFavoritesPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -18,6 +22,7 @@ class PilotFavoritesPage extends StatelessWidget {
 
 class PilotBookingsPage extends StatelessWidget {
   const PilotBookingsPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -29,6 +34,7 @@ class PilotBookingsPage extends StatelessWidget {
 
 class PilotPage extends StatefulWidget {
   const PilotPage({super.key});
+
   @override
   State<PilotPage> createState() => _PilotPageState();
 }
@@ -38,8 +44,8 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
   static const Color themeColor = Color(0xFF1A0A5B);
 
   String selectedFilter = '';
-  final Map<int, dynamic> favoriteData = {};
   int cartCount = 0;
+  var cartItems = [];
 
   final List<Map<String, String>> pilots = [
     {
@@ -68,8 +74,6 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
     },
   ];
 
-  var cartItems;
-
   @override
   void initState() {
     super.initState();
@@ -79,8 +83,8 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
 
   Future<void> _loadCartCount() async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString('cart') ?? '[]';
-    final cartItems = jsonDecode(saved);
+    final saved = prefs.getString('pilotCart') ?? '[]';
+    cartItems = jsonDecode(saved);
     setState(() => cartCount = cartItems.length);
   }
 
@@ -148,8 +152,10 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
                       icon: const Icon(Icons.shopping_cart_outlined,
                           color: Color(0xFF1A0A5B)),
                       onPressed: () async {
-                        await Navigator.push(context,
-                            MaterialPageRoute(builder: (_) => const MyCartPage()));
+                        await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const MyCartPage()));
                         _loadCartCount();
                       },
                     ),
@@ -163,8 +169,8 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
                             color: Colors.redAccent,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          constraints:
-                          const BoxConstraints(minWidth: 16, minHeight: 16),
+                          constraints: const BoxConstraints(
+                              minWidth: 16, minHeight: 16),
                           child: Text('$cartCount',
                               style: const TextStyle(
                                   color: Colors.white,
@@ -264,7 +270,13 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
             ),
           ),
           ElevatedButton(
-            onPressed: () => _addToCart(pilot),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => PilotBookNowPage(pilot: pilot)),
+              );
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: themeColor,
               shape: RoundedRectangleBorder(
@@ -301,7 +313,7 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
                 width: 50,
                 height: 5,
                 decoration: BoxDecoration(
-                    color: Colors.grey[300],
+                    color: Colors.grey,
                     borderRadius: BorderRadius.circular(12)),
               ),
               const SizedBox(height: 15),
@@ -329,29 +341,26 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
                   'Agriculture',
                   'Available Today'
                 ]
-                    .map((filter) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  child: ChoiceChip(
-                    elevation: selectedFilter == filter ? 4 : 0,
-                    label: Text(filter),
-                    selected: selectedFilter == filter,
-                    selectedColor: themeColor,
-                    backgroundColor: Colors.grey.shade200,
-                    labelStyle: TextStyle(
-                      color: selectedFilter == filter
-                          ? Colors.white
-                          : Colors.black87,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    onSelected: (val) {
-                      setState(() {
-                        selectedFilter = val ? filter : '';
-                      });
-                      Navigator.pop(context);
-                    },
+                    .map((filter) => ChoiceChip(
+                  elevation: selectedFilter == filter ? 4 : 0,
+                  label: Text(filter),
+                  selected: selectedFilter == filter,
+                  selectedColor: themeColor,
+                  backgroundColor: Colors.grey.shade200,
+                  labelStyle: TextStyle(
+                    color: selectedFilter == filter
+                        ? Colors.white
+                        : Colors.black87,
+                    fontWeight: FontWeight.w600,
                   ),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 10),
+                  onSelected: (val) {
+                    setState(() {
+                      selectedFilter = val ? filter : '';
+                    });
+                    Navigator.pop(context);
+                  },
                 ))
                     .toList(),
               ),
@@ -362,7 +371,7 @@ class _PilotPageState extends State<PilotPage> with TickerProviderStateMixin {
                     style:
                     TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:  Color(0xFF1A0A5B),
+                  backgroundColor: themeColor,
                   padding:
                   const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                   shape: RoundedRectangleBorder(
