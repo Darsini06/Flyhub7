@@ -1,9 +1,9 @@
-import HireJob from "./HireJobs.model.js";
+import HireJob from "../models/hirejob.model.js";
 
 const jobResolvers = {
   Query: {
     jobs: async () => {
-      return await HireJob.find();
+      return await HireJob.find().sort({ createdAt: -1 });
     },
     job: async (_, { id }) => {
       return await HireJob.findById(id);
@@ -20,7 +20,7 @@ const jobResolvers = {
         const lastNumber = parseInt(lastJob.customId.replace("flyhubh", ""), 10);
         const nextNumber = lastNumber + 1;
         const formattedNumber = String(nextNumber).padStart(2, "0");
-        newCustomId = flyhubh${formattedNumber};
+        newCustomId = `flyhubh${formattedNumber}`;
       }
 
       const newJob = new HireJob({
@@ -34,6 +34,7 @@ const jobResolvers = {
     updateJob: async (_, { id, job }) => {
       return await HireJob.findByIdAndUpdate(id, job, { new: true });
     },
+
     updateStatus: async (_, { id, status }) => {
       return await HireJob.findByIdAndUpdate(id, { status }, { new: true });
     },

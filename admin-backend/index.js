@@ -28,6 +28,10 @@ import { serviceResolvers } from "./resolvers/service.resolver.js";
 import { rentalTypeDefs } from "./schema/rental.schema.js";
 import { rentalResolvers } from "./resolvers/rental.resolver.js";
 
+// ✅ Hire Job modules (New)
+import jobTypeDefs from "./schema/hirejob.schema.js";
+import jobResolvers from "./resolvers/hirejob.resolver.js";
+
 dotenv.config();
 
 const PORT = process.env.PORT || 5001;
@@ -45,25 +49,26 @@ const startServer = async () => {
     await connectDB();
 
     // Apollo Server
-   const server = new ApolloServer({
-     typeDefs: [
-       droneTypeDefs,
-       partTypeDefs,
-       accessoryTypeDefs,
-       sellerTypeDefs,
-       serviceTypeDefs,
-       rentalTypeDefs, // ✅ Add rentals here
-     ],
-     resolvers: [
-       droneResolvers,
-       partResolvers,
-       accessoryResolvers,
-       sellerResolvers,
-       serviceResolvers,
-       rentalResolvers, // ✅ Add rentals here
-     ],
-   });
-
+    const server = new ApolloServer({
+      typeDefs: [
+        droneTypeDefs,
+        partTypeDefs,
+        accessoryTypeDefs,
+        sellerTypeDefs,
+        serviceTypeDefs,
+        rentalTypeDefs,
+        jobTypeDefs, // ✅ Added Job TypeDefs
+      ],
+      resolvers: [
+        droneResolvers,
+        partResolvers,
+        accessoryResolvers,
+        sellerResolvers,
+        serviceResolvers,
+        rentalResolvers,
+        jobResolvers, // ✅ Added Job Resolvers
+      ],
+    });
 
     await server.start();
     server.applyMiddleware({ app, path: "/graphql" });
@@ -74,7 +79,7 @@ const startServer = async () => {
       );
     });
   } catch (err) {
-    console.error("Server startup error:", err);
+    console.error("❌ Server startup error:", err);
   }
 };
 

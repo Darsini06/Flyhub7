@@ -4,33 +4,32 @@ const jobTypeDefs = gql`
   type Job {
     id: ID!
     customId: String!
-    Name: String!
-    phoneNumber: String
-    email: String
+    jobName: String!
     companyName: String!
-    description: String
-    location: String
-    experience: String
-    keyResponsibility: String
     jobType: String
+    experience: String
+    location: String
+    salary: String
+    description: String
     requirement: String
-   remoteLocation: String
-   salary: String
-    status: Boolean!
+    email: String
+    phoneNumber: String
+    status: String!
+    createdAt: String
+    updatedAt: String
   }
 
   input JobInput {
-    Name: String!
-    phoneNumber: String
-    email: String
+    jobName: String!
     companyName: String!
-    description: String
-    location: String
-    experience: String
-    keyResponsibility: String
     jobType: String
+    experience: String
+    location: String
+    salary: String
+    description: String
     requirement: String
-    remoteLocation: String
+    email: String
+    phoneNumber: String
   }
 
   type Query {
@@ -41,7 +40,7 @@ const jobTypeDefs = gql`
   type Mutation {
     addJob(job: JobInput!): Job!
     updateJob(id: ID!, job: JobInput!): Job
-    updateStatus(id: ID!, status: Boolean!): Job
+    updateStatus(id: ID!, status: String!): Job
     deleteJob(id: ID!): Job
   }
 `;
