@@ -32,10 +32,11 @@ class HomePage extends StatelessWidget {
         title: const Text('Home Page'),
         backgroundColor: const Color(0xFF1A0A5B),
       ),
-      body: const Center(child: Text('Welcome to Home Page')),
+      body : const Center(child: Text('Welcome to Home Page')),
     );
   }
 }
+
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -265,7 +266,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 scale: 0.8,
                 child: Switch(
                   value: notificationsEnabled,
-                  activeColor: primaryColor,
+                  activeThumbColor: primaryColor,
                   onChanged: (value) {
                     setState(() {
                       notificationsEnabled = value;

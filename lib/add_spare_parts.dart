@@ -22,9 +22,10 @@ class _AddSparePartFormState extends State<AddSparePartForm> {
   String brand = '';
   String description = '';
   double? price;
+  int? quantity;
 
-  final String graphqlUrl = "http://192.168.1.45:5001/graphql";
-
+  // final String graphqlUrl = "http://192.168.1.45:5001/graphql";
+  final String graphqlUrl = 'http://192.168.0.103:5001/graphql';
   Future<void> _pickImage() async {
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
@@ -54,6 +55,7 @@ class _AddSparePartFormState extends State<AddSparePartForm> {
           name
           brand
           price
+          quantity
           description
           image
         }
@@ -67,6 +69,7 @@ class _AddSparePartFormState extends State<AddSparePartForm> {
           'name': name,
           'brand': brand,
           'price': price,
+          'quantity': quantity,
           'description': description,
           'image': imageUrl,
         },
@@ -117,7 +120,7 @@ class _AddSparePartFormState extends State<AddSparePartForm> {
           key: _formKey,
           child: Column(
             children: [
-              // Image Picker
+              // 📸 Image Picker
               GestureDetector(
                 onTap: _pickImage,
                 child: Container(
@@ -146,10 +149,26 @@ class _AddSparePartFormState extends State<AddSparePartForm> {
               ),
               SizedBox(height: 16),
 
-              _buildTextField("Spare Part Name", icon: Icons.category, onSaved: (v) => name = v!),
-              _buildTextField("Brand", icon: Icons.business, onSaved: (v) => brand = v!),
-              _buildTextField("Price (₹)", icon: Icons.attach_money, keyboardType: TextInputType.number, onSaved: (v) => price = double.tryParse(v!)),
-              _buildTextField("Description", icon: Icons.description, onSaved: (v) => description = v!, maxLines: 3),
+              _buildTextField("Spare Part Name",
+                  icon: Icons.category, onSaved: (v) => name = v!),
+              _buildTextField("Brand",
+                  icon: Icons.business, onSaved: (v) => brand = v!),
+              _buildTextField("Price (₹)",
+                  icon: Icons.attach_money,
+                  keyboardType: TextInputType.number,
+                  onSaved: (v) => price = double.tryParse(v!)),
+
+              // 🆕 Quantity Field
+              _buildTextField("Quantity",
+                  icon: Icons.production_quantity_limits,
+                  keyboardType: TextInputType.number,
+                  onSaved: (v) => quantity = int.tryParse(v!)),
+
+              _buildTextField("Description",
+                  icon: Icons.description,
+                  onSaved: (v) => description = v!,
+                  maxLines: 3),
+
               SizedBox(height: 20),
 
               ElevatedButton(

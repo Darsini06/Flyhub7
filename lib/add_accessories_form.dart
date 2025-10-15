@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
-
 class AddAccessoryForm extends StatefulWidget {
   const AddAccessoryForm({super.key});
 
@@ -18,11 +17,13 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
   String brand = '';
   String description = '';
   double? price;
+  int quantity = 1;
   File? imageFile;
 
   bool _isSubmitting = false;
   final picker = ImagePicker();
-  final String graphqlUrl = "http://192.168.1.45:5001/graphql";
+  // final String graphqlUrl = "http://192.168.1.45:5001/graphql";
+  final String graphqlUrl = 'http://192.168.0.103:5001/graphql';
   final Color themeColor = const Color(0xFF1A0A5B);
 
   Future<void> _pickImage() async {
@@ -56,6 +57,7 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
           price
           description
           image
+          quantity
           status
         }
       }
@@ -70,6 +72,7 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
           'price': price,
           'description': description,
           'image': imageUrl,
+          'quantity': quantity,
         },
       },
     );
@@ -111,7 +114,7 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
         foregroundColor: themeColor,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: Column(
@@ -143,7 +146,7 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
                   ),
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               _buildTextField(
                 "Accessory Name",
@@ -161,26 +164,36 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
                 keyboardType: TextInputType.number,
                 onSaved: (v) => price = double.tryParse(v!),
               ),
+
+              // 🆕 Quantity Field
+              _buildTextField(
+                "Quantity",
+                icon: Icons.add_shopping_cart,
+                keyboardType: TextInputType.number,
+                onSaved: (v) => quantity = int.tryParse(v!) ?? 1,
+              ),
+
               _buildTextField(
                 "Description",
                 icon: Icons.description,
                 onSaved: (v) => description = v!,
                 maxLines: 3,
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitForm,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: themeColor,
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 50),
+                  padding:
+                  const EdgeInsets.symmetric(vertical: 12, horizontal: 50),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: _isSubmitting
-                    ? CircularProgressIndicator(color: Colors.white)
-                    : Text(
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
                   "Submit",
                   style: TextStyle(fontSize: 16, color: Colors.white),
                 ),

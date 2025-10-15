@@ -16,32 +16,36 @@ class _TrustedFormState extends State<TrustedForm> {
       'price': 1999.00,
       'total': 5997.00,
       'benefits': [
-        'Access to basic products',
-        'Email support',
-        'Monthly newsletter',
-      ],
+        'Access to all premium products',
+        'Priority customer support',
+        'Monthly product updates',
+        'Basic analytics dashboard',
+        '5% discount on all purchases'
+      ]
     },
     {
       'name': '6 Months',
       'price': 1749.00,
       'total': 10494.00,
       'benefits': [
-        'Access to all products',
-        'Priority email support',
-        'Monthly newsletter',
-        'Exclusive member discounts',
-      ],
+        'Everything in 3 Months plan',
+        'Advanced analytics dashboard',
+        'Early access to new products',
+        '10% discount on all purchases',
+        'Free shipping on all orders'
+      ]
     },
     {
       'name': '1 Year',
       'price': 1499.00,
       'total': 17988.00,
       'benefits': [
-        'All 6 months benefits',
-        'Free shipping on orders',
-        'Early access to new products',
-        'VIP member events',
-      ],
+        'Everything in 6 Months plan',
+        'Premium analytics & insights',
+        'Dedicated account manager',
+        '15% discount on all purchases',
+        'Exclusive members-only products'
+      ]
     }
   ];
 
@@ -57,9 +61,9 @@ class _TrustedFormState extends State<TrustedForm> {
           'TrustedProducts',
           style: TextStyle(
             color: Color(0xFFFFD700),
-            fontWeight: FontWeight.w300,
-            letterSpacing: 2.0,
-            fontSize: 22,
+            fontWeight: FontWeight.w200,
+            letterSpacing: 3.0,
+            fontSize: 24,
           ),
         ),
         centerTitle: true,
@@ -67,12 +71,12 @@ class _TrustedFormState extends State<TrustedForm> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Premium Header with elegant gradient
+            // Premium Header
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 20),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
@@ -80,53 +84,87 @@ class _TrustedFormState extends State<TrustedForm> {
                     Color(0xFF0D0D14),
                   ],
                 ),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(30),
-                  bottomRight: Radius.circular(30),
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(40),
+                  bottomRight: Radius.circular(40),
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.4),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  )
+                ],
               ),
               child: Column(
                 children: [
-                  const Text(
-                    'ROYAL',
+                  ShaderMask(
+                    shaderCallback: (bounds) => const LinearGradient(
+                      colors: [Color(0xFFFFF8DC), Color(0xFFFFD700)],
+                      tileMode: TileMode.mirror,
+                    ).createShader(bounds),
+                    child: const Text(
+                      'ROYAL',
+                      style: TextStyle(
+                        fontSize: 60,
+                        fontWeight: FontWeight.w100,
+                        letterSpacing: 12.0,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Hello Customer, Welcome to our 2,15,000+ Royal Family',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(0xFFFFD700),
-                      fontSize: 52,
-                      fontWeight: FontWeight.w100,
-                      letterSpacing: 10.0,
+                      color: Colors.white.withOpacity(0.95),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w300,
+                      letterSpacing: 1.2,
                     ),
                   ),
                   const SizedBox(height: 15),
                   Text(
-                    'Membership Plans',
+                    'Go and claim the rewards you truly deserve!',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 26,
-                      fontWeight: FontWeight.w300,
-                      letterSpacing: 2.5,
+                      color: Colors.white.withOpacity(0.85),
+                      fontStyle: FontStyle.italic,
+                      fontSize: 16,
+                      letterSpacing: 0.8,
                     ),
                   ),
-                  const SizedBox(height: 35),
-                  Container(
-                    width: 120,
-                    height: 2,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Color(0x00FFD700),
-                          Color(0xFFFFD700),
-                          Color(0x00FFD700),
-                        ],
+                  const SizedBox(height: 40),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 1,
+                        color: const Color(0xFFFFD700).withOpacity(0.5),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      const Icon(
+                        Icons.diamond,
+                        color: Color(0xFFFFD700),
+                        size: 16,
+                      ),
+                      const SizedBox(width: 10),
+                      Container(
+                        width: 40,
+                        height: 1,
+                        color: const Color(0xFFFFD700).withOpacity(0.5),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 50),
+            const SizedBox(height: 60),
 
-            // Premium Plan Cards
+            // Premium Plan Cards with Benefits
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -141,45 +179,45 @@ class _TrustedFormState extends State<TrustedForm> {
                       });
                     },
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 400),
+                      duration: const Duration(milliseconds: 500),
                       curve: Curves.easeInOut,
-                      margin: const EdgeInsets.only(bottom: 28),
-                      padding: const EdgeInsets.all(30),
+                      margin: const EdgeInsets.only(bottom: 30),
+                      padding: const EdgeInsets.all(35),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? const Color(0xFF1A0A5B)
-                            : const Color(0xFF181824),
-                        borderRadius: BorderRadius.circular(24),
+                            : const Color(0xFF151522),
+                        borderRadius: BorderRadius.circular(30),
                         border: Border.all(
                           color: isSelected
                               ? const Color(0xFFFFD700)
-                              : Colors.grey.withOpacity(0.2),
+                              : Colors.grey.withOpacity(0.15),
                           width: isSelected ? 2.5 : 1,
                         ),
                         boxShadow: isSelected
                             ? [
                           BoxShadow(
-                            color: const Color(0xFFFFD700).withOpacity(0.25),
-                            blurRadius: 20,
-                            spreadRadius: 2,
+                            color: const Color(0xFFFFD700).withOpacity(0.3),
+                            blurRadius: 25,
+                            spreadRadius: 3,
                           ),
                           BoxShadow(
-                            color: const Color(0xFF1A0A5B).withOpacity(0.3),
-                            blurRadius: 15,
-                            spreadRadius: 1,
+                            color: const Color(0xFF1A0A5B).withOpacity(0.4),
+                            blurRadius: 20,
+                            spreadRadius: 2,
                           )
                         ]
                             : [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 10,
-                            spreadRadius: 1,
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 15,
+                            spreadRadius: 2,
                           )
                         ],
                       ),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Plan Name & Popular Badge
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -189,22 +227,30 @@ class _TrustedFormState extends State<TrustedForm> {
                                   color: isSelected
                                       ? const Color(0xFFFFD700)
                                       : Colors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w300,
-                                  letterSpacing: 1.2,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w200,
+                                  letterSpacing: 1.5,
                                 ),
                               ),
                               if (isFeatured)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 6
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFFD700),
-                                    borderRadius: BorderRadius.circular(20),
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFFFFD700),
+                                        Color(0xFFE6C200),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(25),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFFFFD700).withOpacity(0.3),
-                                        blurRadius: 8,
-                                        spreadRadius: 1,
+                                        color: const Color(0xFFFFD700).withOpacity(0.4),
+                                        blurRadius: 12,
+                                        spreadRadius: 2,
                                       )
                                     ],
                                   ),
@@ -213,17 +259,14 @@ class _TrustedFormState extends State<TrustedForm> {
                                     style: TextStyle(
                                       color: Color(0xFF1A0A5B),
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 11,
-                                      letterSpacing: 1.2,
+                                      fontSize: 12,
+                                      letterSpacing: 1.5,
                                     ),
                                   ),
                                 ),
                             ],
                           ),
-
-                          const SizedBox(height: 25),
-
-                          // Price & Total
+                          const SizedBox(height: 30),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -235,8 +278,8 @@ class _TrustedFormState extends State<TrustedForm> {
                                     style: TextStyle(
                                       color: isSelected
                                           ? const Color(0xFFFFD700)
-                                          : Colors.white.withOpacity(0.9),
-                                      fontSize: 18,
+                                          : Colors.white.withOpacity(0.95),
+                                      fontSize: 20,
                                       fontWeight: FontWeight.w300,
                                     ),
                                   ),
@@ -244,9 +287,10 @@ class _TrustedFormState extends State<TrustedForm> {
                                     'per month',
                                     style: TextStyle(
                                       color: isSelected
-                                          ? Colors.white.withOpacity(0.7)
-                                          : Colors.white.withOpacity(0.5),
-                                      fontSize: 13,
+                                          ? Colors.white.withOpacity(0.8)
+                                          : Colors.white.withOpacity(0.6),
+                                      fontSize: 14,
+                                      letterSpacing: 0.5,
                                     ),
                                   ),
                                 ],
@@ -260,17 +304,18 @@ class _TrustedFormState extends State<TrustedForm> {
                                       color: isSelected
                                           ? const Color(0xFFFFD700)
                                           : Colors.white,
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w300,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w200,
                                     ),
                                   ),
                                   Text(
                                     'total',
                                     style: TextStyle(
                                       color: isSelected
-                                          ? Colors.white.withOpacity(0.7)
-                                          : Colors.white.withOpacity(0.5),
-                                      fontSize: 13,
+                                          ? Colors.white.withOpacity(0.8)
+                                          : Colors.white.withOpacity(0.6),
+                                      fontSize: 14,
+                                      letterSpacing: 0.5,
                                     ),
                                   ),
                                 ],
@@ -278,41 +323,64 @@ class _TrustedFormState extends State<TrustedForm> {
                             ],
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 30),
 
-                          // Benefits
+                          // Benefits Section
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: (plan['benefits'] as List<String>).map((benefit) {
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 2),
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.check, color: Color(0xFFFFD700), size: 18),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        benefit,
-                                        style: TextStyle(
+                            children: [
+                              Text(
+                                'MEMBERSHIP BENEFITS',
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? const Color(0xFFFFD700)
+                                      : Colors.white.withOpacity(0.7),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 15),
+                              ...plan['benefits'].map<Widget>((benefit) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        margin: const EdgeInsets.only(top: 2, right: 12),
+                                        child: Icon(
+                                          Icons.check_circle,
                                           color: isSelected
-                                              ? Colors.white.withOpacity(0.9)
-                                              : Colors.white.withOpacity(0.7),
-                                          fontSize: 14,
+                                              ? const Color(0xFFFFD700)
+                                              : const Color(0xFF4CAF50),
+                                          size: 18,
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
+                                      Expanded(
+                                        child: Text(
+                                          benefit,
+                                          style: TextStyle(
+                                            color: isSelected
+                                                ? Colors.white.withOpacity(0.9)
+                                                : Colors.white.withOpacity(0.8),
+                                            fontSize: 15,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ],
                           ),
 
-                          const SizedBox(height: 25),
+                          const SizedBox(height: 30),
 
-                          // Select Button
                           Container(
                             width: double.infinity,
-                            height: 45,
+                            height: 50,
                             decoration: BoxDecoration(
                               gradient: isSelected
                                   ? const LinearGradient(
@@ -323,17 +391,17 @@ class _TrustedFormState extends State<TrustedForm> {
                               )
                                   : LinearGradient(
                                 colors: [
-                                  Colors.grey.withOpacity(0.2),
-                                  Colors.grey.withOpacity(0.3),
+                                  Colors.grey.withOpacity(0.15),
+                                  Colors.grey.withOpacity(0.25),
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(25),
                               boxShadow: isSelected
                                   ? [
                                 BoxShadow(
-                                  color: const Color(0xFFFFD700).withOpacity(0.3),
-                                  blurRadius: 10,
-                                  spreadRadius: 1,
+                                  color: const Color(0xFFFFD700).withOpacity(0.4),
+                                  blurRadius: 15,
+                                  spreadRadius: 2,
                                 )
                               ]
                                   : null,
@@ -344,10 +412,10 @@ class _TrustedFormState extends State<TrustedForm> {
                                 style: TextStyle(
                                   color: isSelected
                                       ? const Color(0xFF1A0A5B)
-                                      : Colors.white.withOpacity(0.8),
+                                      : Colors.white.withOpacity(0.85),
                                   fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                  fontSize: 15,
+                                  letterSpacing: 1.5,
+                                  fontSize: 16,
                                 ),
                               ),
                             ),
@@ -360,14 +428,14 @@ class _TrustedFormState extends State<TrustedForm> {
               ),
             ),
 
-            const SizedBox(height: 50),
+            const SizedBox(height: 60),
 
             // Premium Continue Button
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
                 width: double.infinity,
-                height: 65,
+                height: 70,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
@@ -376,35 +444,35 @@ class _TrustedFormState extends State<TrustedForm> {
                       Color(0xFFD4AF37),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(32),
+                  borderRadius: BorderRadius.circular(35),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.4),
-                      blurRadius: 20,
-                      spreadRadius: 3,
+                      color: const Color(0xFFFFD700).withOpacity(0.5),
+                      blurRadius: 25,
+                      spreadRadius: 4,
                     ),
                     BoxShadow(
-                      color: const Color(0xFF1A0A5B).withOpacity(0.2),
-                      blurRadius: 15,
-                      spreadRadius: 2,
+                      color: const Color(0xFF1A0A5B).withOpacity(0.3),
+                      blurRadius: 20,
+                      spreadRadius: 3,
                     )
                   ],
                 ),
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(32),
+                    borderRadius: BorderRadius.circular(35),
                     onTap: () {
                       _showConfirmationDialog();
                     },
                     child: const Center(
                       child: Text(
-                        'CONTINUE',
+                        'ADD TO CART',
                         style: TextStyle(
                           color: Color(0xFF1A0A5B),
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          letterSpacing: 2.5,
+                          letterSpacing: 3.0,
                         ),
                       ),
                     ),
@@ -413,7 +481,7 @@ class _TrustedFormState extends State<TrustedForm> {
               ),
             ),
 
-            const SizedBox(height: 50),
+            const SizedBox(height: 60),
           ],
         ),
       ),
@@ -426,75 +494,81 @@ class _TrustedFormState extends State<TrustedForm> {
     showDialog(
       context: context,
       builder: (context) => Dialog(
-        backgroundColor: const Color(0xFF181824),
+        backgroundColor: const Color(0xFF151522),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Color(0xFFFFD700), width: 1.5),
+          borderRadius: BorderRadius.circular(30),
+          side: const BorderSide(color: Color(0xFFFFD700), width: 2),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(35),
+          padding: const EdgeInsets.all(40),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 70,
-                height: 70,
+                width: 80,
+                height: 80,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A0A5B),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF1A0A5B),
+                      Color(0xFF0D0D14),
+                    ],
+                  ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.3),
-                      blurRadius: 15,
-                      spreadRadius: 2,
+                      color: const Color(0xFFFFD700).withOpacity(0.4),
+                      blurRadius: 20,
+                      spreadRadius: 3,
                     )
                   ],
                 ),
                 child: const Icon(
                   Icons.check_circle,
                   color: Color(0xFFFFD700),
-                  size: 45,
+                  size: 50,
                 ),
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 30),
               Text(
                 'You Selected',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.7),
-                  fontSize: 17,
+                  color: Colors.white.withOpacity(0.8),
+                  fontSize: 18,
                   fontWeight: FontWeight.w300,
+                  letterSpacing: 1.0,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 15),
               Text(
                 plan['name'],
                 style: const TextStyle(
                   color: Color(0xFFFFD700),
-                  fontSize: 26,
-                  fontWeight: FontWeight.w300,
-                  letterSpacing: 1.2,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w200,
+                  letterSpacing: 1.5,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 15),
               Text(
                 '₹${plan['total'].toStringAsFixed(0)}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: FontWeight.w300,
                 ),
               ),
-              const SizedBox(height: 35),
+              const SizedBox(height: 40),
               Row(
                 children: [
                   Expanded(
                     child: InkWell(
                       onTap: () => Navigator.pop(context),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        padding: const EdgeInsets.symmetric(vertical: 20),
                         decoration: BoxDecoration(
-                          color: Colors.grey.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(18),
+                          color: Colors.grey.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Center(
                           child: Text(
@@ -502,15 +576,15 @@ class _TrustedFormState extends State<TrustedForm> {
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
-                              letterSpacing: 1.2,
-                              fontSize: 16,
+                              letterSpacing: 1.5,
+                              fontSize: 18,
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 18),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: InkWell(
                       onTap: () {
@@ -518,15 +592,20 @@ class _TrustedFormState extends State<TrustedForm> {
                         _showSuccessDialog();
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        padding: const EdgeInsets.symmetric(vertical: 20),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFD700),
-                          borderRadius: BorderRadius.circular(18),
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xFFFFD700),
+                              Color(0xFFE6C200),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFFD700).withOpacity(0.3),
-                              blurRadius: 10,
-                              spreadRadius: 1,
+                              color: const Color(0xFFFFD700).withOpacity(0.4),
+                              blurRadius: 15,
+                              spreadRadius: 2,
                             )
                           ],
                         ),
@@ -536,8 +615,8 @@ class _TrustedFormState extends State<TrustedForm> {
                             style: TextStyle(
                               color: Color(0xFF1A0A5B),
                               fontWeight: FontWeight.bold,
-                              letterSpacing: 1.2,
-                              fontSize: 16,
+                              letterSpacing: 1.5,
+                              fontSize: 18,
                             ),
                           ),
                         ),
@@ -557,44 +636,49 @@ class _TrustedFormState extends State<TrustedForm> {
     showDialog(
       context: context,
       builder: (context) => Dialog(
-        backgroundColor: const Color(0xFF181824),
+        backgroundColor: const Color(0xFF151522),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Color(0xFFFFD700), width: 1.5),
+          borderRadius: BorderRadius.circular(30),
+          side: const BorderSide(color: Color(0xFFFFD700), width: 2),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(35),
+          padding: const EdgeInsets.all(40),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 70,
-                height: 70,
+                width: 80,
+                height: 80,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A0A5B),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF1A0A5B),
+                      Color(0xFF0D0D14),
+                    ],
+                  ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.3),
-                      blurRadius: 15,
-                      spreadRadius: 2,
+                      color: const Color(0xFFFFD700).withOpacity(0.4),
+                      blurRadius: 20,
+                      spreadRadius: 3,
                     )
                   ],
                 ),
                 child: const Icon(
                   Icons.verified,
                   color: Color(0xFFFFD700),
-                  size: 45,
+                  size: 50,
                 ),
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 30),
               const Text(
                 'PAYMENT SUCCESSFUL',
                 style: TextStyle(
                   color: Color(0xFFFFD700),
-                  fontSize: 22,
-                  fontWeight: FontWeight.w300,
-                  letterSpacing: 1.2,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w200,
+                  letterSpacing: 2.0,
                 ),
               ),
               const SizedBox(height: 25),
@@ -603,23 +687,28 @@ class _TrustedFormState extends State<TrustedForm> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 17,
+                  fontSize: 18,
                 ),
               ),
-              const SizedBox(height: 35),
+              const SizedBox(height: 40),
               InkWell(
                 onTap: () => Navigator.pop(context),
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  padding: const EdgeInsets.symmetric(vertical: 20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFD700),
-                    borderRadius: BorderRadius.circular(18),
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFFFFD700),
+                        Color(0xFFE6C200),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFFD700).withOpacity(0.3),
-                        blurRadius: 10,
-                        spreadRadius: 1,
+                        color: const Color(0xFFFFD700).withOpacity(0.4),
+                        blurRadius: 15,
+                        spreadRadius: 2,
                       )
                     ],
                   ),
@@ -629,8 +718,8 @@ class _TrustedFormState extends State<TrustedForm> {
                       style: TextStyle(
                         color: Color(0xFF1A0A5B),
                         fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                        fontSize: 16,
+                        letterSpacing: 1.5,
+                        fontSize: 18,
                       ),
                     ),
                   ),
