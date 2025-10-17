@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-// import 'package:intl/intl.dart';
+ import 'package:intl/intl.dart';
 
 class PilotBookNowPage extends StatefulWidget {
   final Map<String, String> pilot;
@@ -62,7 +62,7 @@ class _PilotBookNowPageState extends State<PilotBookNowPage> {
         SnackBar(
           backgroundColor: primaryColor,
           content: Text(
-            "$pilotName booked for $bookingDate "
+            "$pilotName booked for  $bookingDate "
                 "from ${startTime!.format(context)} to ${endTime!.format(context)}\n"
                 "Rate: ₹$price/hr",
             style: const TextStyle(color: Colors.white),
@@ -145,6 +145,7 @@ class _PilotBookNowPageState extends State<PilotBookNowPage> {
   }
 
   Widget _buildPilotAvatar({double size = 80}) {
+
     final imagePath = widget.pilot['image'];
     final name = (widget.pilot['name'] ?? 'Pilot').trim();
     final initials = name.isNotEmpty
@@ -305,7 +306,6 @@ class _PilotBookNowPageState extends State<PilotBookNowPage> {
               ),
 
               const SizedBox(height: 24),
-
               // Booking Form
               Form(
                 key: _formKey,

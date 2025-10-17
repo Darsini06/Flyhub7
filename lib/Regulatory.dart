@@ -78,11 +78,12 @@ class RegulatoryPage extends StatefulWidget {
 class _RegulatoryPageState extends State<RegulatoryPage> {
   List<RegulatoryInfo> regulatoryList = [];
   bool isLoading = true;
-
-  final String backendUrl = 'http://192.168.1.207:5001/graphql';
+  //
+  // final String backendUrl = 'http://192.168.1.207:5001/graphql';
+  final String backendUrl = 'http://192.168.0.103:5001/graphql';
 
   final String getRegulatoryQuery = '''
-    query {
+    query {    
       regulatoryAll {
         id
         title

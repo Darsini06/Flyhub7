@@ -31,6 +31,7 @@ class FlyHubSelectionPage extends StatelessWidget {
                   "Become a Seller",
                   primaryColor,
                   Colors.white,
+                  Icons.storefront_rounded,
                       () => SellerFormDialog.show(context),
                 ),
                 const SizedBox(height: 18),
@@ -41,6 +42,7 @@ class FlyHubSelectionPage extends StatelessWidget {
                   "Become a Buyer",
                   Colors.white,
                   primaryColor,
+                  Icons.shopping_bag_rounded,
                       () {
                     Navigator.push(
                       context,
@@ -55,7 +57,7 @@ class FlyHubSelectionPage extends StatelessWidget {
                 const SizedBox(height: 25),
 
                 // Guest Access
-                TextButton(
+                TextButton.icon(
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -65,7 +67,8 @@ class FlyHubSelectionPage extends StatelessWidget {
                       ),
                     );
                   },
-                  child: Text(
+                  icon: const Icon(Icons.person_outline_rounded, size: 20, color: Colors.grey),
+                  label: Text(
                     "Continue as Guest",
                     style: GoogleFonts.lexend(
                       color: Colors.grey.shade700,
@@ -87,12 +90,13 @@ class FlyHubSelectionPage extends StatelessWidget {
       String text,
       Color bgColor,
       Color textColor,
+      IconData icon,
       VoidCallback onPressed,
       ) {
     return SizedBox(
       width: double.infinity,
       height: 55,
-      child: ElevatedButton(
+      child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
           backgroundColor: bgColor,
           elevation: 2,
@@ -102,7 +106,8 @@ class FlyHubSelectionPage extends StatelessWidget {
           shadowColor: bgColor.withOpacity(0.2),
         ),
         onPressed: onPressed,
-        child: Text(
+        icon: Icon(icon, color: textColor, size: 22),
+        label: Text(
           text,
           style: GoogleFonts.lexend(
             fontSize: 17,
@@ -114,6 +119,7 @@ class FlyHubSelectionPage extends StatelessWidget {
     );
   }
 }
+
 // 🌙 Elegant header — logo only, no animation
 class FlyHubHeader extends StatelessWidget {
   const FlyHubHeader({super.key});
