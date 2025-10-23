@@ -40,6 +40,7 @@ export const sellerTypeDefs = gql`
 
     Drones: [Drone!]!
 
+
   }
 
 

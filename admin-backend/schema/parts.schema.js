@@ -20,8 +20,7 @@ export const partTypeDefs = gql`
     price: Float!
     description: String!
     image: String
-    quantity: Int
-    sellerId: ID!              # Assign seller when creating part
+    quantity: Int              # Assign seller when creating part
   }
 
   type Query {

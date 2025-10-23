@@ -3,7 +3,7 @@ import { gql } from "apollo-server-express";
 const jobTypeDefs = gql`
   type Job {
     id: ID!
-    customId: String!
+    jobId: String!
     jobName: String!
     companyName: String!
     jobType: String
@@ -15,8 +15,8 @@ const jobTypeDefs = gql`
     email: String
     phoneNumber: String
     status: String!
-    createdAt: String
-    updatedAt: String
+    sellerId: ID
+    sellerCustomId: String
   }
 
   input JobInput {
@@ -30,6 +30,7 @@ const jobTypeDefs = gql`
     requirement: String
     email: String
     phoneNumber: String
+    sellerId: ID!  # ✅ Added to link job with seller
   }
 
   type Query {
@@ -38,8 +39,8 @@ const jobTypeDefs = gql`
   }
 
   type Mutation {
-    addJob(job: JobInput!): Job!
-    updateJob(id: ID!, job: JobInput!): Job
+    addJob(input: JobInput!): Job!
+    updateJob(id: ID!, input: JobInput!): Job
     updateStatus(id: ID!, status: String!): Job
     deleteJob(id: ID!): Job
   }

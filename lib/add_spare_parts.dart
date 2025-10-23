@@ -48,7 +48,7 @@ class _AddSparePartFormState extends State<AddSparePartForm> {
     final mutation = gql("""
       mutation CreatePart(\$input: PartInput!) {
         createPart(input: \$input) {
-          id
+         
           name
           brand
           price

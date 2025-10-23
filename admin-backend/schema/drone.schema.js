@@ -6,8 +6,12 @@ export const droneTypeDefs = gql`
     addedAt: String
   }
 
+  type SellerInfo {
+    email: String
+    phoneNumber: String
+  }
+
   type Drone {
-    id: ID!
     droneId: String
     name: String!
     brand: String!
@@ -16,9 +20,9 @@ export const droneTypeDefs = gql`
     description: String
     image: String
     status: String!
-    quantity: Int
     wishlist: [WishlistUser]
-    sellerId: ID
+    sellerId: String
+    sellerInfo: SellerInfo
   }
 
   input DroneInput {
@@ -29,23 +33,19 @@ export const droneTypeDefs = gql`
     description: String!
     image: String
     status: String
-    quantity: Int
-    sellerId: ID!
+    sellerId: String!
   }
 
   type Query {
-    drones: [Drone!]!
+    drones: [Drone!]
     drone(id: ID!): Drone
-    rejectedDrones: [Drone!]!
+    rejectedDrones: [Drone!]
   }
 
   type Mutation {
     createDrone(input: DroneInput!): Drone
-    updateDrone(id: ID!, input: DroneInput!): Drone
-    deleteDrone(id: ID!): Drone
-    updateDroneStatus(id: ID!, status: String!): Drone
-    addToWishlistDrone(droneId: ID!, userId: ID!): Drone
-    removeFromWishlistDrone(droneId: ID!, userId: ID!): Drone
-    assignSellerToDrone(droneId: ID!, sellerId: ID!): Drone
+    updateDrone(uin: String!, input: DroneInput!): Drone
+    deleteDrone(uin: String!): Drone
+    updateDroneStatus(uin: String!, status: String!): Drone
   }
 `;

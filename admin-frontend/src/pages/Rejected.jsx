@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "../styles/Rejected.css";
 
-const GRAPHQL_URL = "http://127.0.0.1:5001/graphql";
+const GRAPHQL_URL = "http://192.168.1.110:5001/graphql";
 
 function Rejected() {
   const [activeType, setActiveType] = useState("drone"); // drone / accessory / part / service / rental
@@ -36,7 +36,7 @@ function Rejected() {
     }
 
     const queryFields = `
-      id
+
       name
       ${type === "drone" || type === "rental" ? "brand" : ""}
       ${type === "drone" ? "uin" : ""}

@@ -12,6 +12,7 @@ import Rentals from "./pages/Rental";
 import Settings from "./pages/Settings";
 import SellerApprovalPanel from "./pages/SellerApprovalPanel";
 import "./App.css";
+import Approval from "./pages/Approved";
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/rejected" element={<Rejected />} />
           <Route path="/settings" element={<Settings />} />
            <Route path="/seller" element={<SellerApprovalPanel />} />
+           <Route path="/approval" element={<Approval/>} />
         </Routes>
       </Layout>
     </Router>

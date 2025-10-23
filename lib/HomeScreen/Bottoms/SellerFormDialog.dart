@@ -482,7 +482,6 @@ class SellerFormDialog {
   static void show(BuildContext context) async {
     await initHiveForFlutter();
     final _formKey = GlobalKey<FormState>();
-
     // Controllers
     final loginEmailController = TextEditingController();
     final loginPasswordController = TextEditingController();

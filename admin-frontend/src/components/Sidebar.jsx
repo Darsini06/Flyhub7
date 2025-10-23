@@ -16,7 +16,7 @@ function Sidebar() {
             <li><Link to="/regulatory"><FaRegNewspaper /> Regulatory</Link></li>
              <li><Link to="/rentals"><FaRegNewspaper /> Rentals</Link></li>
             <li><Link to="/services"><FaServicestack /> Services</Link></li>
-
+<li><Link to="/approval"><FaServicestack /> Approved</Link></li>
              <li><Link to="/rejected"><FaTimesCircle /> Rejected</Link></li>
 
           <li><Link to="/settings"><FaCogs /> Settings</Link></li>
