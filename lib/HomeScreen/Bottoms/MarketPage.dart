@@ -22,8 +22,8 @@ class _MarketPageState extends State<MarketPage>
 
   bool isLoading = true;
   String selectedPriceFilter = 'None';
-  final String backendUrl = 'http://192.168.0.103:5001/graphql';
-  // final String backendUrl = 'http://192.168.1.207:5001/graphql';
+  // final String backendUrl = 'http://192.168.0.103:5001/graphql';
+   final String backendUrl = 'http://192.168.1.207:5001/graphql';
   final Set<int> favoriteItems = {};
   final Map<int, dynamic> favoriteData = {};
 

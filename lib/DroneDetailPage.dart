@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'BuyerDetails/MyCartPage.dart';
 import 'OrderCenterPage.dart';
+import 'checkout_page.dart';
 
 class DroneDetailPage extends StatefulWidget {
   final Map<String, dynamic> drone;
@@ -359,7 +360,7 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
                     context,
                     MaterialPageRoute(
                         builder: (context) =>
-                            OrderCenterPage(drone: widget.drone)),
+                            CheckoutPage(drone: widget.drone)),
                   );
                 },
                 icon: const Icon(Icons.flash_on, color: Colors.white),

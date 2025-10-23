@@ -1,6 +1,714 @@
+// import 'package:flutter/material.dart';
+// import 'OrderSuccessPage.dart';
+//
+// class OrderCenterPage extends StatefulWidget {
+//   @override
+//   State<OrderCenterPage> createState() => _OrderCenterPageState();
+// }
+//
+// class _OrderCenterPageState extends State<OrderCenterPage> {
+//   String selectedPayment = 'GPay';
+//   String address = "Manickampalayam, Koothampoondi, Tamil Nadu - 637202";
+//   int quantity = 1;
+//   int currentStep = 2; // 0: Cart, 1: Address, 2: Payment, 3: Confirm
+//
+//   // Product details
+//   final double basePrice = 25500.0;
+//   final double shippingCost = 0.0;
+//   final double discount = 500.0;
+//
+//   // Calculate total based on quantity and discounts
+//   double get subtotal => basePrice * quantity;
+//   double get total => subtotal - discount + shippingCost;
+//
+//   // Address editing controllers
+//   final TextEditingController _addressController = TextEditingController();
+//   final TextEditingController _cityController = TextEditingController();
+//   final TextEditingController _stateController = TextEditingController();
+//   final TextEditingController _pincodeController = TextEditingController();
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     // Initialize address controllers with current address
+//     _parseAddress();
+//   }
+//
+//   void _parseAddress() {
+//     // Parse the current address into components
+//     List<String> parts = address.split(', ');
+//     if (parts.length >= 4) {
+//       _addressController.text = parts[0];
+//       _cityController.text = parts[1];
+//       _stateController.text = parts[2];
+//       _pincodeController.text = parts[3].replaceAll(' - ', '');
+//     }
+//   }
+//
+//   void _updateAddress() {
+//     setState(() {
+//       address = "${_addressController.text}, ${_cityController.text}, ${_stateController.text} - ${_pincodeController.text}";
+//     });
+//     Navigator.pop(context);
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       backgroundColor: Colors.grey.shade50,
+//       appBar: AppBar(
+//         title: const Text("Checkout", style: TextStyle(fontWeight: FontWeight.bold)),
+//         backgroundColor: Colors.deepPurple,
+//         foregroundColor: Colors.white,
+//         elevation: 0,
+//         centerTitle: true,
+//       ),
+//       body: SingleChildScrollView(
+//         padding: const EdgeInsets.all(16),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // Classic Step Indicator
+//             _buildStepIndicator(),
+//
+//             const SizedBox(height: 24),
+//
+//             // Product Card
+//             _buildProductCard(),
+//
+//             const SizedBox(height: 20),
+//
+//             // Shipping Address
+//             _buildAddressCard(),
+//
+//             const SizedBox(height: 20),
+//
+//             // Payment Methods
+//             _buildPaymentCard(),
+//
+//             const SizedBox(height: 20),
+//
+//             // Order Summary
+//             _buildSummaryCard(),
+//
+//             const SizedBox(height: 24),
+//
+//             // Pay Button
+//             _buildPayButton(),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _buildStepIndicator() {
+//     return Container(
+//       padding: const EdgeInsets.symmetric(vertical: 16),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(12),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.grey.withOpacity(0.1),
+//             spreadRadius: 1,
+//             blurRadius: 4,
+//             offset: const Offset(0, 2),
+//           ),
+//         ],
+//       ),
+//       child: Row(
+//         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+//         children: [
+//           _buildStep(0, "Cart", Icons.shopping_cart_outlined),
+//           _buildStepConnector(0),
+//           _buildStep(1, "Address", Icons.location_on_outlined),
+//           _buildStepConnector(1),
+//           _buildStep(2, "Payment", Icons.payment_outlined),
+//           _buildStepConnector(2),
+//           _buildStep(3, "Confirm", Icons.check_circle_outline),
+//         ],
+//       ),
+//     );
+//   }
+//
+//   Widget _buildStep(int step, String title, IconData icon) {
+//     bool isActive = step <= currentStep;
+//     bool isCurrent = step == currentStep;
+//
+//     return Column(
+//       children: [
+//         Container(
+//           width: 50,
+//           height: 50,
+//           decoration: BoxDecoration(
+//             shape: BoxShape.circle,
+//             color: isActive ? Colors.deepPurple : Colors.grey.shade300,
+//           ),
+//           child: Icon(
+//             icon,
+//             color: Colors.white,
+//             size: 24,
+//           ),
+//         ),
+//         const SizedBox(height: 8),
+//         Text(
+//           title,
+//           style: TextStyle(
+//             fontSize: 12,
+//             fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+//             color: isActive ? Colors.deepPurple : Colors.grey.shade600,
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+//
+//   Widget _buildStepConnector(int step) {
+//     bool isActive = step < currentStep;
+//     return Container(
+//       width: 40,
+//       height: 2,
+//       color: isActive ? Colors.deepPurple : Colors.grey.shade300,
+//     );
+//   }
+//
+//   Widget _buildProductCard() {
+//     return Container(
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(12),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.grey.withOpacity(0.1),
+//             spreadRadius: 1,
+//             blurRadius: 4,
+//             offset: const Offset(0, 2),
+//           ),
+//         ],
+//       ),
+//       child: Padding(
+//         padding: const EdgeInsets.all(16),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             const Text(
+//               "Product Details",
+//               style: TextStyle(
+//                 fontSize: 18,
+//                 fontWeight: FontWeight.bold,
+//                 color: Colors.deepPurple,
+//               ),
+//             ),
+//             const SizedBox(height: 16),
+//             Row(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 ClipRRect(
+//                   borderRadius: BorderRadius.circular(8),
+//                   child: Image.asset(
+//                     'assets/images/MaskGroup34@2x.png',
+//                     width: 100,
+//                     height: 100,
+//                     fit: BoxFit.cover,
+//                   ),
+//                 ),
+//                 const SizedBox(width: 16),
+//                 Expanded(
+//                   child: Column(
+//                     crossAxisAlignment: CrossAxisAlignment.start,
+//                     children: [
+//                       const Text(
+//                         "DJI Mini 3 Pro",
+//                         style: TextStyle(
+//                           fontWeight: FontWeight.bold,
+//                           fontSize: 16,
+//                           color: Colors.black87,
+//                         ),
+//                       ),
+//                       const SizedBox(height: 8),
+//                       Text(
+//                         "Professional Drone with 4K Camera",
+//                         style: TextStyle(
+//                           color: Colors.grey.shade600,
+//                           fontSize: 14,
+//                         ),
+//                       ),
+//                       const SizedBox(height: 12),
+//                       Row(
+//                         children: [
+//                           Text(
+//                             "₹${subtotal.toStringAsFixed(0)}",
+//                             style: TextStyle(
+//                               color: Colors.deepPurple,
+//                               fontWeight: FontWeight.bold,
+//                               fontSize: 16,
+//                             ),
+//                           ),
+//                           const Spacer(),
+//                           Container(
+//                             decoration: BoxDecoration(
+//                               color: Colors.grey.shade200,
+//                               borderRadius: BorderRadius.circular(8),
+//                             ),
+//                             child: Row(
+//                               children: [
+//                                 IconButton(
+//                                   icon: const Icon(Icons.remove, size: 18),
+//                                   onPressed: () {
+//                                     if (quantity > 1) setState(() => quantity--);
+//                                   },
+//                                 ),
+//                                 Container(
+//                                   padding: const EdgeInsets.symmetric(horizontal: 12),
+//                                   child: Text(
+//                                     '$quantity',
+//                                     style: const TextStyle(
+//                                       fontWeight: FontWeight.bold,
+//                                       fontSize: 16,
+//                                     ),
+//                                   ),
+//                                 ),
+//                                 IconButton(
+//                                   icon: const Icon(Icons.add, size: 18),
+//                                   onPressed: () {
+//                                     setState(() => quantity++);
+//                                   },
+//                                 ),
+//                               ],
+//                             ),
+//                           ),
+//                         ],
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _buildAddressCard() {
+//     return Container(
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(12),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.grey.withOpacity(0.1),
+//             spreadRadius: 1,
+//             blurRadius: 4,
+//             offset: const Offset(0, 2),
+//           ),
+//         ],
+//       ),
+//       child: Padding(
+//         padding: const EdgeInsets.all(16),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             const Text(
+//               "Shipping Address",
+//               style: TextStyle(
+//                 fontSize: 18,
+//                 fontWeight: FontWeight.bold,
+//                 color: Colors.deepPurple,
+//               ),
+//             ),
+//             const SizedBox(height: 16),
+//             Row(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Container(
+//                   width: 40,
+//                   height: 40,
+//                   decoration: BoxDecoration(
+//                     color: Colors.deepPurple.withOpacity(0.1),
+//                     borderRadius: BorderRadius.circular(8),
+//                   ),
+//                   child: const Icon(
+//                     Icons.location_on_outlined,
+//                     color: Colors.deepPurple,
+//                     size: 20,
+//                   ),
+//                 ),
+//                 const SizedBox(width: 16),
+//                 Expanded(
+//                   child: Column(
+//                     crossAxisAlignment: CrossAxisAlignment.start,
+//                     children: [
+//                       Text(
+//                         address,
+//                         style: TextStyle(
+//                           color: Colors.grey.shade700,
+//                           height: 1.4,
+//                         ),
+//                       ),
+//                       const SizedBox(height: 12),
+//                       Row(
+//                         children: [
+//                           Container(
+//                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+//                             decoration: BoxDecoration(
+//                               color: Colors.deepPurple.withOpacity(0.1),
+//                               borderRadius: BorderRadius.circular(4),
+//                             ),
+//                             child: Text(
+//                               "Default",
+//                               style: TextStyle(
+//                                 color: Colors.deepPurple,
+//                                 fontSize: 12,
+//                                 fontWeight: FontWeight.bold,
+//                               ),
+//                             ),
+//                           ),
+//                           const Spacer(),
+//                           TextButton(
+//                             onPressed: () => _showAddressEditDialog(),
+//                             child: const Text("Change"),
+//                             style: TextButton.styleFrom(
+//                               foregroundColor: Colors.deepPurple,
+//                               padding: const EdgeInsets.symmetric(horizontal: 12),
+//                             ),
+//                           ),
+//                         ],
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _buildPaymentCard() {
+//     return Container(
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(12),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.grey.withOpacity(0.1),
+//             spreadRadius: 1,
+//             blurRadius: 4,
+//             offset: const Offset(0, 2),
+//           ),
+//         ],
+//       ),
+//       child: Padding(
+//         padding: const EdgeInsets.all(16),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             const Text(
+//               "Payment Method",
+//               style: TextStyle(
+//                 fontSize: 18,
+//                 fontWeight: FontWeight.bold,
+//                 color: Colors.deepPurple,
+//               ),
+//             ),
+//             const SizedBox(height: 16),
+//             Column(
+//               children: [
+//                 _buildPaymentOption("GPay", Icons.account_balance_wallet_outlined),
+//                 const SizedBox(height: 12),
+//                 _buildPaymentOption("UPI", Icons.payment_outlined),
+//               ],
+//             ),
+//             const SizedBox(height: 16),
+//             Container(
+//               padding: const EdgeInsets.all(12),
+//               decoration: BoxDecoration(
+//                 color: Colors.deepPurple.withOpacity(0.05),
+//                 borderRadius: BorderRadius.circular(8),
+//                 border: Border.all(color: Colors.deepPurple.withOpacity(0.2)),
+//               ),
+//               child: Row(
+//                 children: [
+//                   Icon(Icons.lock_outline, color: Colors.deepPurple, size: 18),
+//                   const SizedBox(width: 8),
+//                   Expanded(
+//                     child: Text(
+//                       "Your payment information is encrypted and secure",
+//                       style: TextStyle(
+//                         color: Colors.deepPurple.shade700,
+//                         fontSize: 12,
+//                       ),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _buildPaymentOption(String name, IconData icon) {
+//     bool selected = selectedPayment == name;
+//     return GestureDetector(
+//       onTap: () {
+//         setState(() {
+//           selectedPayment = name;
+//         });
+//       },
+//       child: Container(
+//         padding: const EdgeInsets.all(16),
+//         decoration: BoxDecoration(
+//           color: selected ? Colors.deepPurple.withOpacity(0.05) : Colors.grey.shade50,
+//           borderRadius: BorderRadius.circular(8),
+//           border: Border.all(
+//             color: selected ? Colors.deepPurple : Colors.grey.shade300,
+//             width: selected ? 2 : 1,
+//           ),
+//         ),
+//         child: Row(
+//           children: [
+//             Container(
+//               width: 40,
+//               height: 40,
+//               decoration: BoxDecoration(
+//                 color: selected ? Colors.deepPurple.withOpacity(0.1) : Colors.grey.shade200,
+//                 borderRadius: BorderRadius.circular(8),
+//               ),
+//               child: Icon(
+//                 icon,
+//                 size: 20,
+//                 color: selected ? Colors.deepPurple : Colors.grey.shade600,
+//               ),
+//             ),
+//             const SizedBox(width: 16),
+//             Expanded(
+//               child: Text(
+//                 name,
+//                 style: TextStyle(
+//                   fontSize: 16,
+//                   fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+//                   color: selected ? Colors.deepPurple : Colors.grey.shade800,
+//                 ),
+//               ),
+//             ),
+//             if (selected)
+//               Container(
+//                 width: 20,
+//                 height: 20,
+//                 decoration: BoxDecoration(
+//                   color: Colors.deepPurple,
+//                   shape: BoxShape.circle,
+//                 ),
+//                 child: const Icon(
+//                   Icons.check,
+//                   color: Colors.white,
+//                   size: 14,
+//                 ),
+//               ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _buildSummaryCard() {
+//     return Container(
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(12),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.grey.withOpacity(0.1),
+//             spreadRadius: 1,
+//             blurRadius: 4,
+//             offset: const Offset(0, 2),
+//           ),
+//         ],
+//       ),
+//       child: Padding(
+//         padding: const EdgeInsets.all(16),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             const Text(
+//               "Order Summary",
+//               style: TextStyle(
+//                 fontSize: 18,
+//                 fontWeight: FontWeight.bold,
+//                 color: Colors.deepPurple,
+//               ),
+//             ),
+//             const SizedBox(height: 16),
+//             _orderRow("Subtotal", "₹${subtotal.toStringAsFixed(0)}"),
+//             const SizedBox(height: 8),
+//             _orderRow("Discount", "-₹${discount.toStringAsFixed(0)}", color: Colors.green),
+//             const SizedBox(height: 8),
+//             _orderRow("Shipping", shippingCost == 0 ? "FREE" : "₹${shippingCost.toStringAsFixed(0)}",
+//                 color: shippingCost == 0 ? Colors.green : Colors.black87),
+//             const Padding(
+//               padding: EdgeInsets.symmetric(vertical: 12),
+//               child: Divider(),
+//             ),
+//             _orderRow("Total", "₹${total.toStringAsFixed(0)}", isBold: true),
+//             const SizedBox(height: 16),
+//             Container(
+//               padding: const EdgeInsets.all(12),
+//               decoration: BoxDecoration(
+//                 color: Colors.green.shade50,
+//                 borderRadius: BorderRadius.circular(8),
+//               ),
+//               child: Row(
+//                 children: [
+//                   Icon(Icons.local_offer_outlined, color: Colors.green.shade700, size: 18),
+//                   const SizedBox(width: 8),
+//                   Expanded(
+//                     child: Text(
+//                       "You saved ₹${discount.toStringAsFixed(0)} on this order!",
+//                       style: TextStyle(
+//                         color: Colors.green.shade700,
+//                         fontSize: 14,
+//                         fontWeight: FontWeight.bold,
+//                       ),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _buildPayButton() {
+//     return SizedBox(
+//       width: double.infinity,
+//       child: ElevatedButton(
+//         onPressed: () {
+//           Navigator.push(
+//             context,
+//             MaterialPageRoute(builder: (context) => OrderSuccessPage()),
+//           );
+//         },
+//         style: ElevatedButton.styleFrom(
+//           backgroundColor: Colors.deepPurple,
+//           foregroundColor: Colors.white,
+//           padding: const EdgeInsets.symmetric(vertical: 16),
+//           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+//           elevation: 2,
+//         ),
+//         child: const Text(
+//           "PAY NOW",
+//           style: TextStyle(
+//             fontWeight: FontWeight.bold,
+//             fontSize: 16,
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Widget _orderRow(String label, String value, {bool isBold = false, Color? color}) {
+//     return Row(
+//       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//       children: [
+//         Text(
+//           label,
+//           style: TextStyle(
+//             fontSize: 16,
+//             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+//             color: Colors.grey.shade700,
+//           ),
+//         ),
+//         Text(
+//           value,
+//           style: TextStyle(
+//             fontSize: 16,
+//             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+//             color: color ?? Colors.black87,
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+//
+//   void _showAddressEditDialog() {
+//     showDialog(
+//       context: context,
+//       builder: (context) => AlertDialog(
+//         title: const Text("Edit Address"),
+//         content: SingleChildScrollView(
+//           child: Column(
+//             mainAxisSize: MainAxisSize.min,
+//             children: [
+//               TextField(
+//                 controller: _addressController,
+//                 decoration: const InputDecoration(
+//                   labelText: "Address",
+//                   border: OutlineInputBorder(),
+//                 ),
+//               ),
+//               const SizedBox(height: 16),
+//               TextField(
+//                 controller: _cityController,
+//                 decoration: const InputDecoration(
+//                   labelText: "City",
+//                   border: OutlineInputBorder(),
+//                 ),
+//               ),
+//               const SizedBox(height: 16),
+//               TextField(
+//                 controller: _stateController,
+//                 decoration: const InputDecoration(
+//                   labelText: "State",
+//                   border: OutlineInputBorder(),
+//                 ),
+//               ),
+//               const SizedBox(height: 16),
+//               TextField(
+//                 controller: _pincodeController,
+//                 decoration: const InputDecoration(
+//                   labelText: "Pincode",
+//                   border: OutlineInputBorder(),
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+//         actions: [
+//           TextButton(
+//             onPressed: () => Navigator.pop(context),
+//             child: const Text("Cancel"),
+//           ),
+//           ElevatedButton(
+//             onPressed: _updateAddress,
+//             style: ElevatedButton.styleFrom(
+//               backgroundColor: Colors.deepPurple,
+//               foregroundColor: Colors.white,
+//             ),
+//             child: const Text("Save"),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+//
+
+
+
+
 import 'package:flutter/material.dart';
 import 'OrderSuccessPage.dart';
 
+// class OrderCenterPage extends StatefulWidget {
+//   @override
+//   State<OrderCenterPage> createState() => _OrderCenterPageState();
+// }
 class OrderCenterPage extends StatefulWidget {
   final dynamic drone; // or replace dynamic with the correct type
 
