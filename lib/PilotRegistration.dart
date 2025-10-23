@@ -111,7 +111,8 @@ class _PilotregistrationState extends State<Pilotregistration> {
                   groupValue: dgcaApproval,
                   onChanged: (val) {
                     setState(() {
-                      dgcaApproval = val!;
+                      dgcaApproval = val as String;
+
                     });
                   },
                 ),
@@ -130,7 +131,8 @@ class _PilotregistrationState extends State<Pilotregistration> {
                   groupValue: dgcaApproval,
                   onChanged: (val) {
                     setState(() {
-                      dgcaApproval = val!;
+                      dgcaApproval = val as String;
+
                     });
                   },
                 ),

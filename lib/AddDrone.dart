@@ -188,7 +188,8 @@ class _AdddroneState extends State<Adddrone> {
                         groupValue: dgcaApproval,
                         onChanged: (val) {
                           setState(() {
-                            dgcaApproval = val!;
+                            dgcaApproval = val as String;
+                            ;
                           });
                         },
                       ),
@@ -207,7 +208,8 @@ class _AdddroneState extends State<Adddrone> {
                         groupValue: dgcaApproval,
                         onChanged: (val) {
                           setState(() {
-                            dgcaApproval = val!;
+                            dgcaApproval = val as String;
+
                           });
                         },
                       ),

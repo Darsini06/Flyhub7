@@ -13,7 +13,7 @@ class Utils {
   // ============================================================
 
   /// ✅ Single GraphQL endpoint
-  static const String graphqlUrl = "http://192.168.1.110:5001/graphql";
+  static const String graphqlUrl = "http://127.0.0.1:5001/graphql";
 
   // ============================================================
   // 🔥 TOAST
@@ -85,14 +85,12 @@ class Utils {
       devicePlatform = 'Android';
       final androidInfo = await DeviceInfoPlugin().androidInfo;
       print(
-        'Android ${androidInfo.version.release} (SDK ${androidInfo.version.sdkInt}), ${androidInfo.manufacturer} ${androidInfo.model}',
-      );
+          'Android ${androidInfo.version.release} (SDK ${androidInfo.version.sdkInt}), ${androidInfo.manufacturer} ${androidInfo.model}');
     } else if (Platform.isIOS) {
       devicePlatform = 'iOS';
       final iosInfo = await DeviceInfoPlugin().iosInfo;
       print(
-        '${iosInfo.systemName} ${iosInfo.systemVersion}, ${iosInfo.name} ${iosInfo.model}',
-      );
+          '${iosInfo.systemName} ${iosInfo.systemVersion}, ${iosInfo.name} ${iosInfo.model}');
     }
 
     return devicePlatform;
@@ -104,9 +102,7 @@ class Utils {
 
     if (Platform.isAndroid) {
       final androidInfo = await deviceInfo.androidInfo;
-      print(
-        "Device: ${androidInfo.model}, Version: ${androidInfo.version.release}",
-      );
+      print("Device: ${androidInfo.model}, Version: ${androidInfo.version.release}");
       return androidInfo.model;
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfo.iosInfo;

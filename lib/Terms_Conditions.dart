@@ -43,32 +43,32 @@ class TermsAndConditionsPage extends StatelessWidget {
             buildSection(
               title: "1. User Agreement",
               text:
-                  "By accessing or using the app, you acknowledge that you have read, understood, and agree to be bound by these Terms.",
+              "By accessing or using the app, you acknowledge that you have read, understood, and agree to be bound by these Terms.",
             ),
             buildSection(
               title: "2. Account Responsibilities",
               text:
-                  "You are responsible for maintaining the confidentiality of your account and password. FlyHub will not be liable for any unauthorized access.",
+              "You are responsible for maintaining the confidentiality of your account and password. FlyHub will not be liable for any unauthorized access.",
             ),
             buildSection(
               title: "3. Product and Service Information",
               text:
-                  "All products listed are subject to availability. Prices and descriptions are subject to change without prior notice.",
+              "All products listed are subject to availability. Prices and descriptions are subject to change without prior notice.",
             ),
             buildSection(
               title: "4. Payment and Billing",
               text:
-                  "All transactions are processed securely. By placing an order, you authorize FlyHub to charge your preferred payment method.",
+              "All transactions are processed securely. By placing an order, you authorize FlyHub to charge your preferred payment method.",
             ),
             buildSection(
               title: "5. Limitation of Liability",
               text:
-                  "FlyHub shall not be held responsible for any indirect, incidental, or consequential damages resulting from your use of the platform.",
+              "FlyHub shall not be held responsible for any indirect, incidental, or consequential damages resulting from your use of the platform.",
             ),
             buildSection(
               title: "6. Contact Us",
               text:
-                  "If you have questions about these terms, please reach out via the Feedback section or email us at [info@flytutor.com].",
+              "If you have questions about these terms, please reach out via the Feedback section or email us at [info@flytutor.com].",
             ),
             const SizedBox(height: 40),
             Center(
@@ -76,20 +76,15 @@ class TermsAndConditionsPage extends StatelessWidget {
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1A0A5B),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 40,
-                    vertical: 12,
-                  ),
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
+                      borderRadius: BorderRadius.circular(30)),
                 ),
                 child: Text(
                   "Got It",
                   style: GoogleFonts.lexend(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                  ),
+                      color: Colors.white, fontWeight: FontWeight.w500),
                 ),
               ),
             ),

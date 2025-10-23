@@ -11,6 +11,9 @@ class _SoldProductsPageState extends State<SoldProductsPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
+  // ✅ Theme color
+  final Color themeColor = const Color(0xFF1A0A5B);
+
   @override
   void initState() {
     super.initState();
@@ -27,12 +30,19 @@ class _SoldProductsPageState extends State<SoldProductsPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Sold Products"),
-        backgroundColor: Colors.green,
+        title: const Text(
+          "Sold Products",
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        backgroundColor: themeColor,
+        iconTheme: const IconThemeData(
+          color: Colors.white, // ✅ Back arrow color
+        ),
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
           labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,
           tabs: const [
             Tab(text: "Drones"),
@@ -61,11 +71,14 @@ class CategoryListView extends StatelessWidget {
   final String title;
   const CategoryListView({super.key, required this.title});
 
+  // ✅ Theme color
+  final Color themeColor = const Color(0xFF1A0A5B);
+
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       padding: const EdgeInsets.all(12),
-      itemCount: 5, // sample placeholder
+      itemCount: 5, // placeholder
       itemBuilder: (context, index) {
         return Card(
           elevation: 2,
@@ -74,13 +87,19 @@ class CategoryListView extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: ListTile(
-            leading: const Icon(Icons.shopping_cart, color: Colors.green),
-            title: Text("$title ${index + 1}"),
+            leading: Icon(Icons.shopping_cart, color: themeColor),
+            title: Text(
+              "$title ${index + 1}",
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             subtitle: const Text("Successfully sold to the customer."),
-            trailing: const Icon(Icons.info_outline),
+            trailing: Icon(Icons.info_outline, color: themeColor),
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text("$title ${index + 1} details coming soon")),
+                SnackBar(
+                  content: Text("$title ${index + 1} details coming soon"),
+                  backgroundColor: themeColor,
+                ),
               );
             },
           ),

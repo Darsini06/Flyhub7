@@ -37,26 +37,26 @@ class HelpAndSupportPage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // FAQ section
+// FAQ section
             _buildFAQItem(
               question: "How do I track my order?",
               answer:
-                  "You can track your order in the 'My Orders' section under your profile. You’ll see live updates and delivery details there.",
+              "You can track your order in the 'My Orders' section under your profile. You’ll see live updates and delivery details there.",
             ),
             _buildFAQItem(
               question: "How can I reset my password?",
               answer:
-                  "Go to Settings > Account > Change Password. You’ll get an OTP on your registered email or phone number.",
+              "Go to Settings > Account > Change Password. You’ll get an OTP on your registered email or phone number.",
             ),
             _buildFAQItem(
               question: "Can I cancel an order after placing it?",
               answer:
-                  "Yes, orders can be canceled before they are shipped. After shipment, please contact our support team for help.",
+              "Yes, orders can be canceled before they are shipped. After shipment, please contact our support team for help.",
             ),
             _buildFAQItem(
               question: "I found a bug in the app, what do I do?",
               answer:
-                  "We’re sorry about that! Please report it in the 'Send Feedback' section so our devs can look into it ASAP.",
+              "We’re sorry about that! Please report it in the 'Send Feedback' section so our devs can look into it ASAP.",
             ),
 
             const SizedBox(height: 30),
@@ -142,7 +142,10 @@ class HelpAndSupportPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
               answer,
-              style: GoogleFonts.lexend(color: Colors.grey[700], fontSize: 14),
+              style: GoogleFonts.lexend(
+                color: Colors.grey[700],
+                fontSize: 14,
+              ),
             ),
           ),
         ],

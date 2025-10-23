@@ -6,7 +6,7 @@ class DroneCard extends StatelessWidget {
   final String image;
   final String rating;
 
-  DroneCard({
+  const DroneCard({
     super.key,
     required this.title,
     required this.price,
@@ -18,57 +18,65 @@ class DroneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
 
-    // Dynamically scale sizes
-    final double cardWidth = screenWidth * 0.42;
-    final double imageHeight = screenWidth * 0.2;
-    //final double fontSizeTitle = screenWidth * 0.025;
-    //final double fontSizePrice = screenWidth * 0.02;
-    final double iconSize = screenWidth * 0.04;
+    final double cardWidth = screenWidth * 0.45;
+    final double imageHeight = screenWidth * 0.25;
+    final double iconSize = screenWidth * 0.045;
 
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: Colors.white,
-      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      elevation: 5,
+      shadowColor: Colors.black12,
       child: Container(
         width: cardWidth,
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(12),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Image
+            // Drone Image
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               child: Image.network(
                 image,
                 height: imageHeight,
                 width: double.infinity,
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.broken_image, size: 50, color: Colors.grey),
               ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 10),
+
             // Title
             Text(
               title,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            SizedBox(height: 3),
+            const SizedBox(height: 6),
+
             // Price
             Text(
               price,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontWeight: FontWeight.w500,
-                color: Colors.grey[700],
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: Colors.blueAccent.shade700,
               ),
             ),
-            SizedBox(height: 3),
+            const SizedBox(height: 8),
+
             // Rating
             Row(
-              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(5, (index) {
                 int ratingValue = int.tryParse(rating) ?? 0;
                 return Icon(

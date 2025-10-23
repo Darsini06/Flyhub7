@@ -93,20 +93,15 @@ class PrivacyPolicyPage extends StatelessWidget {
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: mainColor,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 40,
-                    vertical: 12,
-                  ),
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
+                      borderRadius: BorderRadius.circular(30)),
                 ),
                 child: Text(
                   "Done",
                   style: GoogleFonts.lexend(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                  ),
+                      color: Colors.white, fontWeight: FontWeight.w500),
                 ),
               ),
             ),
@@ -115,6 +110,8 @@ class PrivacyPolicyPage extends StatelessWidget {
         ),
       ),
     );
+
+
   }
 
   Widget _sectionTitle(String text, Color color) {
@@ -123,10 +120,7 @@ class PrivacyPolicyPage extends StatelessWidget {
       child: Text(
         text,
         style: GoogleFonts.lexend(
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-          color: color,
-        ),
+            fontSize: 16, fontWeight: FontWeight.bold, color: color),
       ),
     );
   }

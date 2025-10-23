@@ -28,7 +28,7 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(
         5,
-        (index) => IconButton(
+            (index) => IconButton(
           onPressed: () {
             setState(() {
               // Toggle: remove rating if same star is tapped again
@@ -41,9 +41,7 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
           },
           icon: Icon(
             Icons.star,
-            color: index < rating
-                ? const Color(0xFF1A0A5B)
-                : Colors.grey.shade400,
+            color: index < rating ? const Color(0xFF1A0A5B) : Colors.grey.shade400,
             size: 30,
           ),
         ),
@@ -95,7 +93,7 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
                   ),
                 ),
                 validator: (value) =>
-                    value!.isEmpty ? "Please enter your name" : null,
+                value!.isEmpty ? "Please enter your name" : null,
               ),
               const SizedBox(height: 15),
 
@@ -113,7 +111,7 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
                 ),
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) =>
-                    value!.isEmpty ? "Please enter your email" : null,
+                value!.isEmpty ? "Please enter your email" : null,
               ),
               const SizedBox(height: 15),
 
@@ -132,7 +130,7 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
                 ),
                 maxLines: 5,
                 validator: (value) =>
-                    value!.isEmpty ? "Please share your feedback" : null,
+                value!.isEmpty ? "Please share your feedback" : null,
               ),
               const SizedBox(height: 25),
 
@@ -142,10 +140,8 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
                   children: [
                     const Text(
                       "Rate your experience",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style:
+                      TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                     ),
                     buildStarRating(),
                   ],
@@ -161,9 +157,7 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1A0A5B),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 40,
-                      vertical: 14,
-                    ),
+                        horizontal: 40, vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),

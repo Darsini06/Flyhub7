@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'BuyerDetails/MyCartPage.dart';
 import 'OrderCenterPage.dart';
+import 'checkout_page.dart';
 
 class DroneDetailPage extends StatefulWidget {
   final Map<String, dynamic> drone;
@@ -70,10 +71,8 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
           children: [
             const Icon(Icons.check_circle, color: Colors.white),
             const SizedBox(width: 10),
-            Text(
-              "Added to cart successfully!",
-              style: GoogleFonts.lexend(color: Colors.white),
-            ),
+            Text("Added to cart successfully!",
+                style: GoogleFonts.lexend(color: Colors.white)),
           ],
         ),
       ),
@@ -95,17 +94,17 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
         "name": "Arun Kumar",
         "rating": 5,
         "comment":
-            "Amazing drone! Great battery life and very stable in windy conditions.",
+        "Amazing drone! Great battery life and very stable in windy conditions."
       },
       {
         "name": "Divya Raj",
         "rating": 4,
-        "comment": "Camera quality is excellent, but delivery was a bit late.",
+        "comment": "Camera quality is excellent, but delivery was a bit late."
       },
       {
         "name": "Sanjay Verma",
         "rating": 5,
-        "comment": "Worth every penny! Perfect for my photography projects.",
+        "comment": "Worth every penny! Perfect for my photography projects."
       },
     ];
 
@@ -152,10 +151,8 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
                       color: Colors.redAccent,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
+                    constraints:
+                    const BoxConstraints(minWidth: 16, minHeight: 16),
                     child: Text(
                       '$cartCount',
                       style: const TextStyle(
@@ -199,8 +196,9 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
                   image: DecorationImage(
                     image: drone['image'] != null
                         ? NetworkImage(drone['image'])
-                        : const AssetImage('assets/images/MaskGroup34@2x.png')
-                              as ImageProvider,
+                        : const AssetImage(
+                        'assets/images/MaskGroup34@2x.png')
+                    as ImageProvider,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -225,70 +223,50 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      drone['name'] ?? "DJI Mini 3 Pro",
-                      style: GoogleFonts.lexend(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
-                    ),
+                    Text(drone['name'] ?? "DJI Mini 3 Pro",
+                        style: GoogleFonts.lexend(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black)),
                     const SizedBox(height: 4),
-                    Text(
-                      drone['brand'] ?? "Drone Brand",
-                      style: GoogleFonts.lexend(color: Colors.black87),
-                    ),
+                    Text(drone['brand'] ?? "Drone Brand",
+                        style: GoogleFonts.lexend(color: Colors.black87)),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Text(
-                          "₹${drone['price'] ?? 0}",
-                          style: GoogleFonts.lexend(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: themeColor,
-                          ),
-                        ),
+                        Text("₹${drone['price'] ?? 0}",
+                            style: GoogleFonts.lexend(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: themeColor)),
                         const SizedBox(width: 8),
-                        Text(
-                          "₹${(drone['price'] ?? 0) + 2000}",
-                          style: GoogleFonts.lexend(
-                            fontSize: 16,
-                            color: Colors.grey,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
+                        Text("₹${(drone['price'] ?? 0) + 2000}",
+                            style: GoogleFonts.lexend(
+                                fontSize: 16,
+                                color: Colors.grey,
+                                decoration: TextDecoration.lineThrough)),
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.redAccent,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Text(
-                            "10% OFF",
-                            style: GoogleFonts.lexend(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          child: Text("10% OFF",
+                              style: GoogleFonts.lexend(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold)),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        Text(
-                          "Quantity:",
-                          style: GoogleFonts.lexend(
-                            fontSize: 16,
-                            color: Colors.black,
-                          ),
-                        ),
+                        Text("Quantity:",
+                            style: GoogleFonts.lexend(
+                                fontSize: 16, color: Colors.black)),
                         const SizedBox(width: 10),
                         Container(
                           decoration: BoxDecoration(
@@ -305,13 +283,9 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
                                   }
                                 },
                               ),
-                              Text(
-                                '$quantity',
-                                style: GoogleFonts.lexend(
-                                  fontSize: 16,
-                                  color: Colors.black,
-                                ),
-                              ),
+                              Text('$quantity',
+                                  style: GoogleFonts.lexend(
+                                      fontSize: 16, color: Colors.black)),
                               IconButton(
                                 icon: const Icon(Icons.add_circle_outline),
                                 onPressed: () {
@@ -330,26 +304,16 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
 
               // Description
               _sectionTitle("Description"),
-              _sectionText(
-                drone['description'] ??
-                    "Experience high-speed performance, stability, and HD imaging with this advanced drone. Perfect for agriculture, inspection, and filmmaking.",
-              ),
+              _sectionText(drone['description'] ??
+                  "Experience high-speed performance, stability, and HD imaging with this advanced drone. Perfect for agriculture, inspection, and filmmaking."),
               const SizedBox(height: 20),
 
               // Offers
               _sectionTitle("Available Offers"),
-              _offerTile(
-                Icons.local_offer,
-                "10% Instant Discount on HDFC Cards",
-              ),
-              _offerTile(
-                Icons.local_offer,
-                "No Cost EMI available for 6 months",
-              ),
-              _offerTile(
-                Icons.local_offer,
-                "Exchange your old drone for up to ₹5000 off",
-              ),
+              _offerTile(Icons.local_offer, "10% Instant Discount on HDFC Cards"),
+              _offerTile(Icons.local_offer, "No Cost EMI available for 6 months"),
+              _offerTile(Icons.local_offer,
+                  "Exchange your old drone for up to ₹5000 off"),
               const SizedBox(height: 20),
 
               // Reviews
@@ -372,19 +336,14 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: themeColor,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                      borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: _addToCart,
-                icon: const Icon(
-                  Icons.shopping_cart_outlined,
-                  color: Colors.white,
-                ),
-                label: Text(
-                  "Add to Cart",
-                  style: GoogleFonts.lexend(fontSize: 16, color: Colors.white),
-                ),
+                icon:
+                const Icon(Icons.shopping_cart_outlined, color: Colors.white),
+                label: Text("Add to Cart",
+                    style: GoogleFonts.lexend(fontSize: 16, color: Colors.white)),
               ),
             ),
             const SizedBox(width: 10),
@@ -393,24 +352,20 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.orangeAccent,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                      borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          OrderCenterPage(drone: widget.drone),
-                    ),
+                        builder: (context) =>
+                            CheckoutPage(drone: widget.drone)),
                   );
                 },
                 icon: const Icon(Icons.flash_on, color: Colors.white),
-                label: Text(
-                  "Buy Now",
-                  style: GoogleFonts.lexend(fontSize: 16, color: Colors.white),
-                ),
+                label: Text("Buy Now",
+                    style: GoogleFonts.lexend(fontSize: 16, color: Colors.white)),
               ),
             ),
           ],
@@ -421,26 +376,16 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
 
   Widget _sectionTitle(String text) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Text(
-      text,
-      style: GoogleFonts.lexend(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-        color: Colors.black,
-      ),
-    ),
+    child: Text(text,
+        style: GoogleFonts.lexend(
+            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black)),
   );
 
   Widget _sectionText(String text) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-    child: Text(
-      text,
-      style: GoogleFonts.lexend(
-        color: Colors.black87,
-        height: 1.6,
-        fontSize: 14,
-      ),
-    ),
+    child: Text(text,
+        style: GoogleFonts.lexend(
+            color: Colors.black87, height: 1.6, fontSize: 14)),
   );
 
   Widget _offerTile(IconData icon, String text) {
@@ -451,10 +396,8 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
           Icon(icon, color: Colors.green, size: 20),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              text,
-              style: GoogleFonts.lexend(color: Colors.black87, fontSize: 14),
-            ),
+            child: Text(text,
+                style: GoogleFonts.lexend(color: Colors.black87, fontSize: 14)),
           ),
         ],
       ),
@@ -481,33 +424,22 @@ class _DroneDetailPageState extends State<DroneDetailPage> {
         children: [
           Row(
             children: [
-              Text(
-                review["name"],
-                style: GoogleFonts.lexend(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: Colors.black,
-                ),
-              ),
+              Text(review["name"],
+                  style: GoogleFonts.lexend(
+                      fontWeight: FontWeight.bold, fontSize: 14, color: Colors.black)),
               const Spacer(),
               Row(
                 children: List.generate(
                   review["rating"],
-                  (index) =>
-                      const Icon(Icons.star, color: Colors.amber, size: 16),
+                      (index) => const Icon(Icons.star, color: Colors.amber, size: 16),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            review["comment"],
-            style: GoogleFonts.lexend(
-              fontSize: 13,
-              color: Colors.black87,
-              height: 1.5,
-            ),
-          ),
+          Text(review["comment"],
+              style: GoogleFonts.lexend(
+                  fontSize: 13, color: Colors.black87, height: 1.5)),
         ],
       ),
     );

@@ -78,11 +78,12 @@ class RegulatoryPage extends StatefulWidget {
 class _RegulatoryPageState extends State<RegulatoryPage> {
   List<RegulatoryInfo> regulatoryList = [];
   bool isLoading = true;
-
-  final String backendUrl = 'http://192.168.1.207:5001/graphql';
+  //
+  // final String backendUrl = 'http://192.168.1.207:5001/graphql';
+  final String backendUrl = 'http://192.168.0.103:5001/graphql';
 
   final String getRegulatoryQuery = '''
-    query {
+    query {    
       regulatoryAll {
         id
         title
@@ -166,115 +167,121 @@ class _RegulatoryPageState extends State<RegulatoryPage> {
           : regulatoryList.isEmpty
           ? const Center(child: Text("No records found"))
           : RefreshIndicator(
-              onRefresh: fetchRegulatoryData,
-              child: ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.04),
-                itemCount: regulatoryList.length,
-                itemBuilder: (context, index) {
-                  final info = regulatoryList[index];
-                  return GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              RegulatoryDetailPage(info: info),
+        onRefresh: fetchRegulatoryData,
+        child: ListView.builder(
+          padding: EdgeInsets.all(screenWidth * 0.04),
+          itemCount: regulatoryList.length,
+          itemBuilder: (context, index) {
+            final info = regulatoryList[index];
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        RegulatoryDetailPage(info: info),
+                  ),
+                );
+              },
+              child: Card(
+                elevation: 3,
+                margin:
+                EdgeInsets.only(bottom: screenHeight * 0.015),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius:
+                      const BorderRadius.horizontal(
+                          left: Radius.circular(12)),
+                      child: Image.network(
+                        info.imagePath,
+                        width: screenWidth * 0.35,
+                        height: screenHeight * 0.15,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Image.asset(
+                          'assets/images/regulatory_banner.jpg',
+                          width: screenWidth * 0.35,
+                          height: screenHeight * 0.15,
+                          fit: BoxFit.cover,
                         ),
-                      );
-                    },
-                    child: Card(
-                      elevation: 3,
-                      margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: const BorderRadius.horizontal(
-                              left: Radius.circular(12),
-                            ),
-                            child: Image.network(
-                              info.imagePath,
-                              width: screenWidth * 0.35,
-                              height: screenHeight * 0.15,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Image.asset(
-                                'assets/images/regulatory_banner.jpg',
-                                width: screenWidth * 0.35,
-                                height: screenHeight * 0.15,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.all(screenWidth * 0.03),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    info.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.lexend(
-                                      fontSize: screenWidth * 0.04,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  SizedBox(height: screenHeight * 0.005),
-                                  Text(
-                                    info.shortDescription.length > 70
-                                        ? info.shortDescription.substring(
-                                                0,
-                                                70,
-                                              ) +
-                                              "..."
-                                        : info.shortDescription,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.lexend(
-                                      fontSize: screenWidth * 0.033,
-                                      color: Colors.grey[700],
-                                    ),
-                                  ),
-                                  SizedBox(height: screenHeight * 0.005),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      if (info.date != null)
-                                        Text(
-                                          info.date!,
-                                          style: GoogleFonts.lexend(
-                                            fontSize: screenWidth * 0.032,
-                                            color: Colors.grey[600],
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      Text(
-                                        "Read More",
-                                        style: GoogleFonts.lexend(
-                                          fontSize: screenWidth * 0.032,
-                                          color: const Color(0xFF1A0A5B),
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                     ),
-                  );
-                },
+                    Expanded(
+                      child: Padding(
+                        padding:
+                        EdgeInsets.all(screenWidth * 0.03),
+                        child: Column(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                          mainAxisAlignment:
+                          MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              info.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.lexend(
+                                fontSize: screenWidth * 0.04,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(
+                                height: screenHeight * 0.005),
+                            Text(
+                              info.shortDescription.length > 70
+                                  ? info.shortDescription
+                                  .substring(0, 70) +
+                                  "..."
+                                  : info.shortDescription,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.lexend(
+                                fontSize: screenWidth * 0.033,
+                                color: Colors.grey[700],
+                              ),
+                            ),
+                            SizedBox(
+                                height: screenHeight * 0.005),
+                            Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                              children: [
+                                if (info.date != null)
+                                  Text(
+                                    info.date!,
+                                    style: GoogleFonts.lexend(
+                                      fontSize:
+                                      screenWidth * 0.032,
+                                      color: Colors.grey[600],
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                Text(
+                                  "Read More",
+                                  style: GoogleFonts.lexend(
+                                    fontSize:
+                                    screenWidth * 0.032,
+                                    color:
+                                    const Color(0xFF1A0A5B),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  ],
+                ),
               ),
-            ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -299,10 +306,8 @@ class RegulatoryDetailPage extends StatelessWidget {
             pinned: true,
             backgroundColor: const Color(0xFF1A0A5B),
             flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
+              titlePadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
