@@ -1,48 +1,50 @@
 import { gql } from "apollo-server-express";
 
 export const serviceTypeDefs = gql`
+  type SellerInfo {
+    email: String
+    phoneNumber: String
+  }
+
   type Service {
-    id: ID!
-    serviceId: String       # Custom ID like sellerID + SS + 0001
+    serviceId: String
     name: String!
-    brand: String
-    specificDrone: String!    # Added field for drone type
-    experience: Int!          # Years of experience
+    specificDrone: String!
+    experience: Int!
+    location: String!
     description: String
     price: Float!
-    location: String!
     image: String
-    quantity: Int!
-    status: String!           # pending/approved/rejected
+    status: String!
     sellerId: String!
-    sellerCustomId: String!   # Seller's customId
+    sellerInfo: SellerInfo
     createdAt: String
     updatedAt: String
   }
 
   input ServiceInput {
     name: String!
-    brand: String
     specificDrone: String!
     experience: Int!
+    location: String!
     description: String
     price: Float!
-    location: String!
     image: String
-    quantity: Int
-    sellerId: ID!
+    sellerId: String! # must be Seller.customId
   }
 
   type Query {
-    services: [Service!]!             # Get all services
-    service(id: ID!): Service         # Get service by ID
-    rejectedServices: [Service!]!     # Get all rejected services
+    services: [Service!]!
+    service(serviceId: String!): Service
+    approvedServices(sellerId: String!): [Service!]
+    pendingServices(sellerId: String!): [Service!]
+    rejectedServices(sellerId: String!): [Service!]
   }
 
   type Mutation {
     createService(input: ServiceInput!): Service
-    updateService(id: ID!, input: ServiceInput!): Service
-    updateServiceStatus(id: ID!, status: String!): Service
-    deleteService(id: ID!): Service
+    updateService(serviceId: String!, input: ServiceInput!): Service
+    updateServiceStatus(serviceId: String!, status: String!): Service
+    deleteService(serviceId: String!): Service
   }
 `;

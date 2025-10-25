@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
-import "../styles/Page.css";
+import "../styles/Accessories.css";
 
-const GRAPHQL_URL = "http://127.0.0.1:5001/graphql"; // Your GraphQL endpoint
+const GRAPHQL_URL = "http://192.168.1.110:5001/graphql";
 
 function Accessories() {
   const [accessories, setAccessories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // ✅ Fetch accessories from backend GraphQL API
   useEffect(() => {
     const fetchAccessories = async () => {
       setLoading(true);
@@ -17,15 +16,20 @@ function Accessories() {
       const query = `
         query {
           accessories {
-            id
             accessoryId
             name
             brand
+            category
             price
             description
             image
             quantity
             status
+            sellerId
+            sellerInfo {
+              email
+              phoneNumber
+            }
           }
         }
       `;
@@ -43,9 +47,13 @@ function Accessories() {
           setError(result.errors[0].message);
           console.error("GraphQL errors:", result.errors);
         } else {
-          const rejectedAccessories = JSON.parse(localStorage.getItem("rejectedAccessories")) || [];
+          const rejectedAccessories =
+            JSON.parse(localStorage.getItem("rejectedAccessories")) || [];
           const filteredAccessories = result.data.accessories.filter(
-            (acc) => !rejectedAccessories.some((a) => a.id === acc.id)
+            (acc) =>
+              !rejectedAccessories.some(
+                (a) => a.accessoryId === acc.accessoryId
+              )
           );
           setAccessories(filteredAccessories);
         }
@@ -60,19 +68,16 @@ function Accessories() {
     fetchAccessories();
   }, []);
 
-  // ✅ Approve or reject accessory via GraphQL mutation
-  const handleApproval = async (id, status) => {
+  const handleApproval = async (accessoryId, status) => {
     const mutation = `
       mutation {
-        updateAccessoryStatus(id: "${id}", status: "${status}") {
-          id
+        updateAccessoryStatus(accessoryId: "${accessoryId}", status: "${status}") {
           accessoryId
           name
           brand
           price
           description
           image
-          quantity
           status
         }
       }
@@ -92,21 +97,29 @@ function Accessories() {
       } else {
         const updatedAccessory = result.data.updateAccessoryStatus;
 
-        // ✅ Update state after approval or rejection
         setAccessories((prev) =>
           prev
             .map((acc) =>
-              acc.id === id ? { ...acc, status: updatedAccessory.status } : acc
+              acc.accessoryId === accessoryId
+                ? { ...acc, status: updatedAccessory.status }
+                : acc
             )
-            .filter((acc) => acc.status !== "rejected") // remove rejected from UI
+            .filter((acc) => acc.status !== "rejected")
         );
 
-        // ✅ Store rejected accessories in localStorage
         if (status === "rejected") {
-          const storedRejected = JSON.parse(localStorage.getItem("rejectedAccessories")) || [];
-          if (!storedRejected.find((a) => a.id === updatedAccessory.id)) {
+          const storedRejected =
+            JSON.parse(localStorage.getItem("rejectedAccessories")) || [];
+          if (
+            !storedRejected.find(
+              (a) => a.accessoryId === updatedAccessory.accessoryId
+            )
+          ) {
             storedRejected.push(updatedAccessory);
-            localStorage.setItem("rejectedAccessories", JSON.stringify(storedRejected));
+            localStorage.setItem(
+              "rejectedAccessories",
+              JSON.stringify(storedRejected)
+            );
           }
         }
       }
@@ -119,25 +132,61 @@ function Accessories() {
   if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
 
   return (
-    <div className="page">
-      <h2>🎛️ Accessories Approval Dashboard</h2>
-      <div className="drone-cards">
+    <div className="accessories">
+      <h2>🛒 Accessories Approval Dashboard</h2>
+      <div className="accessories-cards">
         {accessories.length === 0 && <p>No accessories to approve.</p>}
         {accessories.map((acc) => (
-          <div key={acc.id} className="drone-card">
+          <div key={acc.accessoryId} className="accessories-card">
             <img src={acc.image} alt={acc.name} className="drone-image" />
             <h3>{acc.name}</h3>
-            <p><strong>Accessory ID:</strong> {acc.accessoryId}</p>
-            <p><strong>Brand:</strong> {acc.brand}</p>
-            <p><strong>Price:</strong> ${acc.price}</p>
-            <p><strong>Quantity:</strong> {acc.quantity}</p>
-            <p><strong>Description:</strong> {acc.description}</p>
-            <p><strong>Status:</strong> {acc.status}</p>
+            <p>
+              <strong>Accessory ID:</strong> {acc.accessoryId}
+            </p>
+            <p>
+              <strong>Brand:</strong> {acc.brand}
+            </p>
+            <p>
+              <strong>Price:</strong> ${acc.price}
+            </p>
+            <p>
+              <strong>Description:</strong> {acc.description}
+            </p>
+            <p>
+              <strong>Status:</strong> {acc.status}
+            </p>
+
+            {/* ✅ Seller Info */}
+            {acc.sellerInfo ? (
+              <>
+                <p>
+                  <strong>Seller ID:</strong> {acc.sellerId}
+                </p>
+                <p>
+                  <strong>Seller Phone:</strong> {acc.sellerInfo.phoneNumber}
+                </p>
+                <p>
+                  <strong>Seller Email:</strong> {acc.sellerInfo.email}
+                </p>
+              </>
+            ) : (
+              <p>
+                <strong>Seller:</strong> Not available
+              </p>
+            )}
 
             {acc.status.toLowerCase() === "pending" && (
               <div className="actions">
-                <button onClick={() => handleApproval(acc.id, "approved")}>✅ Approve</button>
-                <button onClick={() => handleApproval(acc.id, "rejected")}>❌ Reject</button>
+                <button
+                  onClick={() => handleApproval(acc.accessoryId, "approved")}
+                >
+                  ✅ Approve
+                </button>
+                <button
+                  onClick={() => handleApproval(acc.accessoryId, "rejected")}
+                >
+                  ❌ Reject
+                </button>
               </div>
             )}
           </div>

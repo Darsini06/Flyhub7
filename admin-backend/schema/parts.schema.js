@@ -1,17 +1,22 @@
 import { gql } from "apollo-server-express";
 
 export const partTypeDefs = gql`
+  type SellerInfo {
+    email: String
+    phoneNumber: String
+  }
+
   type Part {
-    id: ID!                   # MongoDB _id
-    partId: String           # Custom Part ID: FLYHUB0001P0001
+    partId: String
     name: String!
     brand: String!
     price: Float!
     description: String!
-    image: String              # Optional
-    status: String!            # pending/approved/rejected
-    quantity: Int!             # Quantity of the part
-    sellerId: String     # Seller's customId (FLYHUB0001)
+    image: String
+    quantity: Int!
+    status: String!
+    sellerId: String
+    sellerInfo: SellerInfo
   }
 
   input PartInput {
@@ -20,19 +25,22 @@ export const partTypeDefs = gql`
     price: Float!
     description: String!
     image: String
-    quantity: Int              # Assign seller when creating part
+    quantity: Int
+    sellerId: String!
   }
 
   type Query {
-    parts: [Part!]!             # Get all parts
-    part(id: ID!): Part         # Get part by ID
-    rejectedParts: [Part!]!     # Get all rejected parts
+    parts: [Part!]
+    part(id: ID!): Part
+    rejectedParts(sellerId: String!): [Part!]
+    approvedParts(sellerId: String!): [Part!]
+    pendingParts(sellerId: String!): [Part!]
   }
 
   type Mutation {
     createPart(input: PartInput!): Part
-    updatePart(id: ID!, input: PartInput!): Part
-    updatePartStatus(id: ID!, status: String!): Part
-    deletePart(id: ID!): Part
+    updatePart(partId: String!, input: PartInput!): Part
+    updatePartStatus(partId: String!, status: String!): Part
+    deletePart(partId: String!): Part
   }
 `;

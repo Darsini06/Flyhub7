@@ -4,19 +4,19 @@ import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddAccessoryForm extends StatefulWidget {
+  final String sellerId; // Seller ID from logged-in user
+  const AddAccessoryForm({required this.sellerId, super.key});
+
   @override
   _AddAccessoryFormState createState() => _AddAccessoryFormState();
 }
 
 class _AddAccessoryFormState extends State<AddAccessoryForm> {
   final _formKey = GlobalKey<FormState>();
-
-  String name = '';
-  String brand = '';
-  String description = '';
+  String name = '', brand = '', category = '', description = '';
   double? price;
+  int? quantity;
   File? imageFile;
-
   bool _isSubmitting = false;
   final picker = ImagePicker();
 
@@ -24,11 +24,7 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
 
   Future<void> _pickImage() async {
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        imageFile = File(pickedFile.path);
-      });
-    }
+    if (pickedFile != null) setState(() => imageFile = File(pickedFile.path));
   }
 
   Future<void> _submitForm() async {
@@ -42,19 +38,23 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
       cache: GraphQLCache(store: InMemoryStore()),
     );
 
-    final String imageUrl =
-        "https://via.placeholder.com/300x200.png?text=${Uri.encodeComponent(name)}";
+    final String imageUrl = imageFile == null
+        ? "https://via.placeholder.com/300x200.png?text=${Uri.encodeComponent(name)}"
+        : ""; // Placeholder, replace with actual upload logic
 
     final mutation = gql("""
       mutation CreateAccessory(\$input: AccessoryInput!) {
         createAccessory(input: \$input) {
-          id
+          accessoryId
           name
           brand
+          category
           price
+          quantity
           description
           image
           status
+          sellerId
         }
       }
     """);
@@ -65,9 +65,12 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
         'input': {
           'name': name,
           'brand': brand,
-          'price': price,
+          'category': category,
+          'price': price ?? 0.0,
+          'quantity': quantity ?? 1,
           'description': description,
           'image': imageUrl,
+          'sellerId': widget.sellerId,
         },
       },
     );
@@ -82,18 +85,18 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Error: $errorMsg"),
+            content: Text("❌ Error: $errorMsg"),
             backgroundColor: Colors.redAccent,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("✅ Accessory added successfully!"),
+            content: Text("✅ Accessory submitted successfully!"),
             backgroundColor: Color(0xFF7F1DBA),
           ),
         );
-        Navigator.pop(context);
+        Navigator.pop(context, true); // send true to indicate success
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -107,18 +110,35 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
     }
   }
 
+  Widget _buildTextField(
+    String label, {
+    required FormFieldSetter<String> onSaved,
+    TextInputType keyboardType = TextInputType.text,
+    int maxLines = 1,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: TextFormField(
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: Colors.grey[100],
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        validator: (v) => v == null || v.isEmpty ? 'Please enter $label' : null,
+        onSaved: onSaved,
+        keyboardType: keyboardType,
+        maxLines: maxLines,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white, // ✅ Light theme background
       appBar: AppBar(
-        title: const Text(
-          "Add Accessory",
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
+        title: const Text("Add Accessory"),
         backgroundColor: const Color(0xFF7F1DBA),
-        centerTitle: true,
-        elevation: 2,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
@@ -126,42 +146,22 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
           key: _formKey,
           child: Column(
             children: [
-              // 🖼 Image picker with light theme
               GestureDetector(
                 onTap: _pickImage,
                 child: Container(
                   height: 180,
-                  width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.grey[100],
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.grey.shade300, width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
-                        blurRadius: 6,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
                   ),
                   child: imageFile == null
-                      ? Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(
-                              Icons.image,
-                              size: 60,
-                              color: Color(0xFF7F1DBA),
-                            ),
-                            SizedBox(height: 10),
-                            Text(
-                              "Tap to upload image",
-                              style: TextStyle(
-                                color: Color(0xFF7F1DBA),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                      ? const Center(
+                          child: Icon(
+                            Icons.image,
+                            size: 60,
+                            color: Color(0xFF7F1DBA),
+                          ),
                         )
                       : ClipRRect(
                           borderRadius: BorderRadius.circular(16),
@@ -170,97 +170,44 @@ class _AddAccessoryFormState extends State<AddAccessoryForm> {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Input fields
-              _buildTextField(
-                "Accessory Name",
-                icon: Icons.text_fields,
-                onSaved: (v) => name = v!,
-              ),
-              _buildTextField(
-                "Brand",
-                icon: Icons.branding_watermark,
-                onSaved: (v) => brand = v!,
-              ),
+              _buildTextField("Accessory Name", onSaved: (v) => name = v!),
+              _buildTextField("Brand", onSaved: (v) => brand = v!),
+              _buildTextField("Category", onSaved: (v) => category = v!),
               _buildTextField(
                 "Price (₹)",
-                icon: Icons.attach_money,
                 keyboardType: TextInputType.number,
                 onSaved: (v) => price = double.tryParse(v!),
               ),
               _buildTextField(
+                "Quantity",
+                keyboardType: TextInputType.number,
+                onSaved: (v) => quantity = int.tryParse(v!),
+              ),
+              _buildTextField(
                 "Description",
-                icon: Icons.description,
                 onSaved: (v) => description = v!,
                 maxLines: 3,
               ),
               const SizedBox(height: 30),
-
-              // Submit button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _isSubmitting ? null : _submitForm,
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
                     backgroundColor: const Color(0xFF7F1DBA),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 3,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: _isSubmitting
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text(
                           "Submit",
-                          style: TextStyle(
-                            fontSize: 18,
-                            letterSpacing: 0.5,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(color: Colors.white, fontSize: 18),
                         ),
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  // Reusable light-themed text field
-  Widget _buildTextField(
-    String label, {
-    required FormFieldSetter<String> onSaved,
-    TextInputType keyboardType = TextInputType.text,
-    int maxLines = 1,
-    IconData? icon,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: TextFormField(
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: icon != null
-              ? Icon(icon, color: Color(0xFF7F1DBA))
-              : null,
-          labelStyle: const TextStyle(color: Color(0xFF7F1DBA)),
-          filled: true,
-          fillColor: Colors.grey[100],
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF7F1DBA), width: 2),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey.shade300, width: 1.5),
-          ),
-        ),
-        validator: (v) => v == null || v.isEmpty ? 'Please enter $label' : null,
-        onSaved: onSaved,
-        keyboardType: keyboardType,
-        maxLines: maxLines,
       ),
     );
   }

@@ -1,15 +1,9 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flyhub/add_accessories_form.dart';
-import 'package:flyhub/add_drone_form.dart';
-import 'package:flyhub/add_service_form.dart';
-import 'package:flyhub/add_spare_parts.dart';
-import 'package:flyhub/drone_rental_form.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 
 class RejectedProductsPage extends StatefulWidget {
-  const RejectedProductsPage({super.key});
+  final String sellerCustomId;
+  const RejectedProductsPage({required this.sellerCustomId, super.key});
 
   @override
   State<RejectedProductsPage> createState() => _RejectedProductsPageState();
@@ -18,13 +12,109 @@ class RejectedProductsPage extends StatefulWidget {
 class _RejectedProductsPageState extends State<RejectedProductsPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final Color themeColor = const Color(0xFF1A0A5B);
+  final String backendUrl = "http://192.168.1.110:5001/graphql";
 
-  final Color primaryColor = const Color(0xFF1A0A5B);
+  bool loading = true;
+
+  List<dynamic> rejectedDrones = [];
+  List<dynamic> rejectedParts = [];
+  List<dynamic> rejectedRentals = [];
+  List<dynamic> rejectedAccessories = [];
+  List<dynamic> rejectedServices = [];
+  List<dynamic> rejectedJobs = [];
+
+  late GraphQLClient client;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
+
+    final HttpLink link = HttpLink(backendUrl);
+    client =
+        GraphQLClient(link: link, cache: GraphQLCache(store: InMemoryStore()));
+
+    fetchRejectedProducts();
+  }
+
+  Future<void> fetchRejectedProducts() async {
+    setState(() => loading = true);
+
+    const query = r'''
+      query RejectedProducts($sellerId: String!) {
+        rejectedDrones(sellerId: $sellerId) { droneId name price status }
+        rejectedParts(sellerId: $sellerId) { partId name price status }
+        rejectedRentals(sellerId: $sellerId) { rentalId name pricePerHour status }
+        rejectedAccessories(sellerId: $sellerId) { accessoryId name price status }
+        rejectedServices(sellerId: $sellerId) { serviceId name price status }
+        rejectedJobs(sellerId: $sellerId) { jobId jobName salary status }
+      }
+    ''';
+
+    try {
+      final result = await client.query(QueryOptions(
+        document: gql(query),
+        variables: {"sellerId": widget.sellerCustomId},
+        fetchPolicy: FetchPolicy.networkOnly,
+      ));
+
+      if (result.hasException) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("❌ ${result.exception.toString()}"),
+          backgroundColor: Colors.redAccent,
+        ));
+      } else {
+        setState(() {
+          rejectedDrones = result.data?['rejectedDrones'] ?? [];
+          rejectedParts = result.data?['rejectedParts'] ?? [];
+          rejectedRentals = result.data?['rejectedRentals'] ?? [];
+          rejectedAccessories = result.data?['rejectedAccessories'] ?? [];
+          rejectedServices = result.data?['rejectedServices'] ?? [];
+          rejectedJobs = result.data?['rejectedJobs'] ?? [];
+        });
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("❌ Error fetching products: $e"),
+        backgroundColor: Colors.redAccent,
+      ));
+    }
+
+    setState(() => loading = false);
+  }
+
+  Widget buildList(List<dynamic> items, String type) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    if (items.isEmpty) return Center(child: Text("No rejected $type found"));
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(12),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        String title =
+            type == "jobs" ? item['jobName'] ?? "" : item['name'] ?? "";
+        String subtitle = type == "jobs"
+            ? "Salary: ₹${item['salary']} · Status: ${item['status']}"
+            : type == "rentals"
+                ? "Price/hr: ₹${item['pricePerHour']} · Status: ${item['status']}"
+                : "Price: ₹${item['price']} · Status: ${item['status']}";
+
+        return Card(
+          elevation: 2,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: ListTile(
+            leading: Icon(Icons.cancel, color: themeColor),
+            title: Text(title),
+            subtitle: Text(subtitle),
+            trailing: Icon(Icons.cancel_outlined, color: themeColor),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -37,161 +127,38 @@ class _RejectedProductsPageState extends State<RejectedProductsPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Rejected Products", style: TextStyle(color: Colors.white),),
-        backgroundColor: primaryColor,
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text(
+          "Rejected Products",
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        backgroundColor: themeColor,
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
           labelColor: Colors.white,
-          indicatorColor: Colors.white,
           unselectedLabelColor: Colors.white70,
+          indicatorColor: Colors.white,
           tabs: const [
             Tab(text: "Drones"),
             Tab(text: "Parts"),
+            Tab(text: "Rentals"),
             Tab(text: "Accessories"),
-            Tab(text: "Rental"),
             Tab(text: "Services"),
+            Tab(text: "Jobs"),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [
-          CategoryListView(title: "Rejected Drones"),
-          CategoryListView(title: "Rejected Spare Parts"),
-          CategoryListView(title: "Rejected Accessories"),
-          CategoryListView(title: "Rejected Rentals"),
-          CategoryListView(title: "Rejected Services"),
+        children: [
+          buildList(rejectedDrones, "drones"),
+          buildList(rejectedParts, "parts"),
+          buildList(rejectedRentals, "rentals"),
+          buildList(rejectedAccessories, "accessories"),
+          buildList(rejectedServices, "services"),
+          buildList(rejectedJobs, "jobs"),
         ],
       ),
-    );
-  }
-}
-
-//////////////////////////////////////////////////////////////
-/// 🧾 CATEGORY LIST VIEW WITH EDIT & DELETE OPTIONS
-//////////////////////////////////////////////////////////////
-class CategoryListView extends StatefulWidget {
-  final String title;
-  const CategoryListView({super.key, required this.title});
-
-  @override
-  State<CategoryListView> createState() => _CategoryListViewState();
-}
-
-class _CategoryListViewState extends State<CategoryListView> {
-  List<String> rejectedItems = [];
-  final Color primaryColor = const Color(0xFF1A0A5B);
-
-  @override
-  void initState() {
-    super.initState();
-    rejectedItems =
-        List.generate(5, (index) => "${widget.title} ${index + 1}");
-  }
-
-  void _editItem(int index) {
-    if (widget.title.contains("Drone")) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => AddDroneForm()),
-      );
-    } else if (widget.title.contains("Part")) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const AddSparePartForm()),
-      );
-    } else if (widget.title.contains("Accessories")) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => AddAccessoryForm()),
-      );
-    } else if (widget.title.contains("Rental")) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => AddDroneRentalForm()),
-      );
-    } else if (widget.title.contains("Service")) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const AddServiceForm()),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Editing ${rejectedItems[index]}...")),
-      );
-    }
-  }
-
-  void _deleteItem(int index) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Delete Confirmation"),
-        content:
-        Text("Are you sure you want to delete ${rejectedItems[index]}?"),
-        actions: [
-          TextButton(
-            child: const Text("Cancel"),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
-            child: const Text("Delete"),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      setState(() {
-        rejectedItems.removeAt(index);
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Item deleted successfully.")),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: rejectedItems.length,
-      itemBuilder: (context, index) {
-        return Card(
-          elevation: 3,
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: ListTile(
-            leading: Icon(Icons.cancel, color: primaryColor),
-            title: Text(
-              rejectedItems[index],
-              style: TextStyle(color: primaryColor, fontWeight: FontWeight.w600),
-            ),
-            subtitle: const Text(
-              "Rejected due to incomplete or invalid information.",
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: Icon(Icons.edit, color: primaryColor.withOpacity(0.7)),
-                  onPressed: () => _editItem(index),
-                ),
-                IconButton(
-                  icon: Icon(Icons.delete, color: primaryColor),
-                  onPressed: () => _deleteItem(index),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }

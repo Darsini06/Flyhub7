@@ -28,7 +28,7 @@ import { jobResolvers } from "./resolvers/hirejob.resolver.js";
 
 // ✅ HirePilot modules
 import hirePilotTypeDefs from "./schema/hirepilots.schema.js";
-import  {hirePilotResolvers } from "./resolvers/hirepilots.resolver.js";
+import  hirePilotResolvers from "./resolvers/hirepilots.resolver.js";
 
 dotenv.config();
 const PORT = process.env.PORT || 5001;

@@ -1,39 +1,106 @@
 import { Service } from "../models/service.js";
+import { Seller } from "../models/seller.model.js";
 
 export const serviceResolvers = {
   Query: {
     services: async () => {
       const services = await Service.find();
-      return services.map((s) => ({ id: s._id.toString(), ...s._doc }));
+      return Promise.all(
+        services.map(async (s) => {
+          const seller = await Seller.findOne({ customId: s.sellerId });
+          return {
+            ...s.toObject(),
+            sellerInfo: seller
+              ? { email: seller.email, phoneNumber: seller.phoneNumber }
+              : null,
+          };
+        })
+      );
     },
-    service: async (_, { id }) => {
-      const s = await Service.findById(id);
-      return s ? { id: s._id.toString(), ...s._doc } : null;
+
+    service: async (_, { serviceId }) => {
+      const s = await Service.findOne({ serviceId });
+      if (!s) throw new Error("Service not found");
+
+      const seller = await Seller.findOne({ customId: s.sellerId });
+      return {
+        ...s.toObject(),
+        sellerInfo: seller
+          ? { email: seller.email, phoneNumber: seller.phoneNumber }
+          : null,
+      };
     },
-    rejectedServices: async () => {
-      const services = await Service.find({ status: "rejected" });
-      return services.map((s) => ({ id: s._id.toString(), ...s._doc }));
+
+    approvedServices: async (_, { sellerId }) => {
+      return Service.find({ sellerId, status: "approved" });
+    },
+
+    pendingServices: async (_, { sellerId }) => {
+      return Service.find({ sellerId, status: "pending" });
+    },
+
+    rejectedServices: async (_, { sellerId }) => {
+      return Service.find({ sellerId, status: "rejected" });
     },
   },
 
   Mutation: {
     createService: async (_, { input }) => {
+      const seller = await Seller.findOne({ customId: input.sellerId });
+      if (!seller) throw new Error("Seller not found");
+
       const service = new Service(input);
       const saved = await service.save();
-      return { id: saved._id.toString(), ...saved._doc };
+
+      return {
+        ...saved.toObject(),
+        sellerInfo: { email: seller.email, phoneNumber: seller.phoneNumber },
+      };
     },
-    updateService: async (_, { id, input }) => {
-      const updated = await Service.findByIdAndUpdate(id, input, { new: true });
-      return updated ? { id: updated._id.toString(), ...updated._doc } : null;
+
+    updateService: async (_, { serviceId, input }) => {
+      const updated = await Service.findOneAndUpdate({ serviceId }, input, {
+        new: true,
+      });
+      if (!updated) throw new Error("Service not found");
+
+      const seller = await Seller.findOne({ customId: updated.sellerId });
+      return {
+        ...updated.toObject(),
+        sellerInfo: seller
+          ? { email: seller.email, phoneNumber: seller.phoneNumber }
+          : null,
+      };
     },
-    updateServiceStatus: async (_, { id, status }) => {
-      const updated = await Service.findByIdAndUpdate(id, { status }, { new: true });
-      return updated ? { id: updated._id.toString(), ...updated._doc } : null;
+
+    updateServiceStatus: async (_, { serviceId, status }) => {
+      const updated = await Service.findOneAndUpdate(
+        { serviceId },
+        { status },
+        { new: true }
+      );
+      if (!updated) throw new Error("Service not found");
+
+      const seller = await Seller.findOne({ customId: updated.sellerId });
+      return {
+        ...updated.toObject(),
+        sellerInfo: seller
+          ? { email: seller.email, phoneNumber: seller.phoneNumber }
+          : null,
+      };
     },
-    deleteService: async (_, { id }) => {
-      const deleted = await Service.findByIdAndDelete(id);
+
+    deleteService: async (_, { serviceId }) => {
+      const deleted = await Service.findOneAndDelete({ serviceId });
       if (!deleted) throw new Error("Service not found");
-      return { id: deleted._id.toString(), ...deleted._doc };
+
+      const seller = await Seller.findOne({ customId: deleted.sellerId });
+      return {
+        ...deleted.toObject(),
+        sellerInfo: seller
+          ? { email: seller.email, phoneNumber: seller.phoneNumber }
+          : null,
+      };
     },
   },
 };

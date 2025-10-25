@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
 import "../styles/Service.css";
 
-const GRAPHQL_URL = "http://127.0.0.1:5001/graphql";
+const GRAPHQL_URL = "http://192.168.1.110:5001/graphql";
 
 function Services() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch services
   useEffect(() => {
     const fetchServices = async () => {
       setLoading(true);
@@ -17,7 +16,6 @@ function Services() {
       const query = `
         query {
           services {
-            id
             serviceId
             name
             specificDrone
@@ -26,8 +24,8 @@ function Services() {
             description
             price
             image
-            quantity
             status
+            sellerInfo { email phoneNumber }
           }
         }
       `;
@@ -51,16 +49,15 @@ function Services() {
     fetchServices();
   }, []);
 
-  const handleApproval = async (id, status) => {
+  const handleApproval = async (serviceId, status) => {
     const mutation = `
       mutation {
-        updateServiceStatus(id: "${id}", status: "${status}") {
-          id
+        updateServiceStatus(serviceId: "${serviceId}", status: "${status}") {
+          serviceId
           status
         }
       }
     `;
-
     try {
       const res = await fetch(GRAPHQL_URL, {
         method: "POST",
@@ -68,16 +65,15 @@ function Services() {
         body: JSON.stringify({ query: mutation }),
       });
       const result = await res.json();
-      if (result.errors) console.error(result.errors);
-      else {
+      if (!result.errors) {
         setServices((prev) =>
           prev
-            .map((s) => (s.id === id ? { ...s, status } : s))
+            .map((s) => (s.serviceId === serviceId ? { ...s, status } : s))
             .filter((s) => s.status !== "rejected")
         );
       }
     } catch (err) {
-      console.error("Error updating service:", err);
+      console.error(err);
     }
   };
 
@@ -90,22 +86,24 @@ function Services() {
       <div className="service-cards">
         {services.length === 0 && <p>No services to approve.</p>}
         {services.map((service) => (
-          <div key={service.id} className="service-card">
+          <div key={service.serviceId} className="service-card">
             <img src={service.image} alt={service.name} className="drone-image" />
             <h3>{service.name}</h3>
             <p><strong>Service ID:</strong> {service.serviceId}</p>
             <p><strong>Specification:</strong> {service.specificDrone}</p>
             <p><strong>Experience:</strong> {service.experience} years</p>
-            <p><strong>Quantity:</strong> {service.quantity}</p>
             <p><strong>Location:</strong> {service.location}</p>
             <p><strong>Price:</strong> ${service.price}</p>
             <p><strong>Description:</strong> {service.description}</p>
             <p><strong>Status:</strong> {service.status}</p>
+            {service.sellerInfo && (
+              <p><strong>Seller:</strong> {service.sellerInfo.email} | {service.sellerInfo.phoneNumber}</p>
+            )}
 
             {service.status?.toLowerCase() === "pending" && (
               <div className="actions">
-                <button onClick={() => handleApproval(service.id, "approved")}>✅ Approve</button>
-                <button onClick={() => handleApproval(service.id, "rejected")}>❌ Reject</button>
+                <button onClick={() => handleApproval(service.serviceId, "approved")}>✅ Approve</button>
+                <button onClick={() => handleApproval(service.serviceId, "rejected")}>❌ Reject</button>
               </div>
             )}
           </div>

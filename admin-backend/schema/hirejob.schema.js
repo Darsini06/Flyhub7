@@ -2,7 +2,6 @@ import { gql } from "apollo-server-express";
 
 const jobTypeDefs = gql`
   type Job {
-    id: ID!
     jobId: String!
     jobName: String!
     companyName: String!
@@ -15,8 +14,7 @@ const jobTypeDefs = gql`
     email: String
     phoneNumber: String
     status: String!
-    sellerId: ID
-    sellerCustomId: String
+    sellerId: String!
   }
 
   input JobInput {
@@ -28,21 +26,22 @@ const jobTypeDefs = gql`
     salary: String
     description: String
     requirement: String
-    email: String
-    phoneNumber: String
-    sellerId: ID!  # ✅ Added to link job with seller
+    sellerId: String
   }
 
   type Query {
     jobs: [Job!]!
-    job(id: ID!): Job
+    job(jobId: String!): Job
+    rejectedJobs(sellerId: String!): [Job!]
+    approvedJobs(sellerId: String!): [Job!]
+    pendingJobs(sellerId: String!): [Job!]
   }
 
   type Mutation {
     addJob(input: JobInput!): Job!
-    updateJob(id: ID!, input: JobInput!): Job
-    updateStatus(id: ID!, status: String!): Job
-    deleteJob(id: ID!): Job
+    updateJob(jobId: String!, input: JobInput!): Job
+    updateStatus(jobId: String!, status: String!): Job
+    deleteJob(jobId: String!): Job
   }
 `;
 

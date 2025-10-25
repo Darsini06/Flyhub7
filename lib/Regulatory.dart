@@ -80,7 +80,7 @@ class _RegulatoryPageState extends State<RegulatoryPage> {
   bool isLoading = true;
   //
   // final String backendUrl = 'http://192.168.1.207:5001/graphql';
-  final String backendUrl = 'http://192.168.0.103:5001/graphql';
+  final String backendUrl = 'http://192.168.1.110:5001/graphql';
 
   final String getRegulatoryQuery = '''
     query {    

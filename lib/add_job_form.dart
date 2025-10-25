@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:graphql_flutter/graphql_flutter.dart';
 
 class AddJobForm extends StatefulWidget {
-  const AddJobForm({super.key});
+  final String sellerId; // Pass Seller.customId
+  const AddJobForm({required this.sellerId, super.key});
 
   @override
   State<AddJobForm> createState() => _AddJobFormState();
@@ -10,50 +12,106 @@ class AddJobForm extends StatefulWidget {
 class _AddJobFormState extends State<AddJobForm> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController jobTitleController = TextEditingController();
+  final TextEditingController jobNameController = TextEditingController();
   final TextEditingController companyNameController = TextEditingController();
   final TextEditingController locationController = TextEditingController();
   final TextEditingController salaryController = TextEditingController();
-  final TextEditingController jobDescriptionController =
-      TextEditingController();
-  final TextEditingController requirementsController = TextEditingController();
-  final TextEditingController contactEmailController = TextEditingController();
-  final TextEditingController contactNumberController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController requirementController = TextEditingController();
 
   String jobType = 'Full-time';
-  String experienceLevel = 'Fresher';
+  String experience = 'Fresher';
   bool _isSubmitting = false;
 
+  final String graphqlUrl = "http://192.168.1.110:5001/graphql";
   final Color themeColor = const Color(0xFF1A0A5B);
 
   @override
   void dispose() {
-    jobTitleController.dispose();
+    jobNameController.dispose();
     companyNameController.dispose();
     locationController.dispose();
     salaryController.dispose();
-    jobDescriptionController.dispose();
-    requirementsController.dispose();
-    contactEmailController.dispose();
-    contactNumberController.dispose();
+    descriptionController.dispose();
+    requirementController.dispose();
     super.dispose();
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _isSubmitting = true);
 
-    Future.delayed(const Duration(seconds: 2), () {
+    final HttpLink link = HttpLink(graphqlUrl);
+    final client = GraphQLClient(link: link, cache: GraphQLCache());
+
+    const mutation = r"""
+      mutation AddJob($input: JobInput!) {
+        addJob(input: $input) {
+          jobId
+          jobName
+          companyName
+          location
+          email
+          phoneNumber
+        }
+      }
+    """;
+
+    final options = MutationOptions(
+      document: gql(mutation),
+      variables: {
+        "input": {
+          "jobName": jobNameController.text,
+          "companyName": companyNameController.text,
+          "jobType": jobType,
+          "experience": experience,
+          "location": locationController.text,
+          "salary": salaryController.text,
+          "description": descriptionController.text,
+          "requirement": requirementController.text,
+          "sellerId": widget.sellerId, // auto-fill email/phone on backend
+        },
+      },
+    );
+
+    try {
+      final result = await client.mutate(options);
+
+      if (result.hasException) {
+        final errorMsg = result.exception!.graphqlErrors.isNotEmpty
+            ? result.exception!.graphqlErrors.first.message
+            : result.exception!.linkException != null
+                ? "Network Error: ${result.exception!.linkException}"
+                : "Unknown error";
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("❌ Error: $errorMsg"),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      } else {
+        final jobData = result.data?['addJob'];
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "✅ Job posted!\nID: ${jobData['jobId']}\nEmail: ${jobData['email']}\nPhone: ${jobData['phoneNumber']}",
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+        _formKey.currentState!.reset();
+      }
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text("✅ Job posted successfully!"),
-          backgroundColor: Colors.green,
+          content: Text("Unexpected Error: $e"),
+          backgroundColor: Colors.redAccent,
         ),
       );
-      _formKey.currentState!.reset();
+    } finally {
       setState(() => _isSubmitting = false);
-    });
+    }
   }
 
   @override
@@ -70,102 +128,43 @@ class _AddJobFormState extends State<AddJobForm> {
           key: _formKey,
           child: Column(
             children: [
-              _buildTextField(
-                "Job Title",
-                icon: Icons.work,
-                controller: jobTitleController,
-              ),
-              _buildTextField(
-                "Company Name",
-                icon: Icons.business,
-                controller: companyNameController,
-              ),
-
+              _buildTextField("Job Title", controller: jobNameController),
+              _buildTextField("Company Name",
+                  controller: companyNameController),
               _buildDropdown(
                 label: "Job Type",
                 value: jobType,
                 items: ['Full-time', 'Part-time', 'Contract', 'Internship'],
                 onChanged: (v) => setState(() => jobType = v!),
               ),
-
               _buildDropdown(
-                label: "Experience Level",
-                value: experienceLevel,
+                label: "Experience",
+                value: experience,
                 items: ['Fresher', '1-2 years', '3-5 years', '5+ years'],
-                onChanged: (v) => setState(() => experienceLevel = v!),
+                onChanged: (v) => setState(() => experience = v!),
               ),
-
-              _buildTextField(
-                "Job Location",
-                icon: Icons.location_on,
-                controller: locationController,
-              ),
-              _buildTextField(
-                "Salary Range (₹25,000 - ₹40,000)",
-                icon: Icons.currency_rupee,
-                controller: salaryController,
-              ),
-              _buildTextField(
-                "Job Description",
-                icon: Icons.description,
-                controller: jobDescriptionController,
-                maxLines: 3,
-              ),
-              _buildTextField(
-                "Requirements (skills, tools, etc.)",
-                icon: Icons.check_circle,
-                controller: requirementsController,
-                maxLines: 3,
-              ),
-              _buildTextField(
-                "Contact Email",
-                icon: Icons.email,
-                controller: contactEmailController,
-                validator: (v) {
-                  if (v == null || v.isEmpty) return "Please enter email";
-                  if (!v.contains('@')) return "Enter a valid email address";
-                  return null;
-                },
-              ),
-              _buildTextField(
-                "Contact Number",
-                icon: Icons.phone,
-                controller: contactNumberController,
-                keyboardType: TextInputType.phone,
-                validator: (v) {
-                  if (v == null || v.isEmpty) return "Enter contact number";
-                  if (v.length < 10) return "Enter valid 10-digit number";
-                  return null;
-                },
-              ),
+              _buildTextField("Location", controller: locationController),
+              _buildTextField("Salary (₹)",
+                  controller: salaryController,
+                  keyboardType: TextInputType.number),
+              _buildTextField("Description",
+                  controller: descriptionController, maxLines: 3),
+              _buildTextField("Requirement",
+                  controller: requirementController, maxLines: 3),
               const SizedBox(height: 25),
-
-              ElevatedButton.icon(
+              ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitForm,
-                icon: _isSubmitting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Icon(Icons.upload_rounded, color: Colors.white),
-                label: Text(
-                  _isSubmitting ? "Posting..." : "Post Job",
-                  style: const TextStyle(fontSize: 16, color: Colors.white),
-                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: themeColor,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 50,
-                  ),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 14, horizontal: 50),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                      borderRadius: BorderRadius.circular(10)),
                 ),
+                child: _isSubmitting
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text("Post Job",
+                        style: TextStyle(fontSize: 16, color: Colors.white)),
               ),
             ],
           ),
@@ -174,68 +173,41 @@ class _AddJobFormState extends State<AddJobForm> {
     );
   }
 
-  // ✳ Custom Field Builder
-  Widget _buildTextField(
-    String label, {
-    required IconData icon,
-    required TextEditingController controller,
-    String? Function(String?)? validator,
-    TextInputType keyboardType = TextInputType.text,
-    int maxLines = 1,
-  }) {
+  Widget _buildTextField(String label,
+      {required TextEditingController controller,
+      int maxLines = 1,
+      TextInputType keyboardType = TextInputType.text}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: TextFormField(
         controller: controller,
-        keyboardType: keyboardType,
-        validator:
-            validator ??
-            (v) => v == null || v.isEmpty ? "Please enter $label" : null,
         maxLines: maxLines,
+        keyboardType: keyboardType,
+        validator: (v) => v == null || v.isEmpty ? "Please enter $label" : null,
         decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: themeColor),
           labelText: label,
-          labelStyle: TextStyle(color: themeColor),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: themeColor),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: themeColor.withOpacity(0.5)),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
     );
   }
 
-  // ✳ Dropdown Builder
-  Widget _buildDropdown({
-    required String label,
-    required String value,
-    required List<String> items,
-    required void Function(String?) onChanged,
-  }) {
+  Widget _buildDropdown(
+      {required String label,
+      required String value,
+      required List<String> items,
+      required void Function(String?) onChanged}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: DropdownButtonFormField<String>(
         value: value,
         onChanged: onChanged,
         items: items
-            .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
             .toList(),
         decoration: InputDecoration(
-          prefixIcon: Icon(Icons.arrow_drop_down_circle, color: themeColor),
           labelText: label,
-          labelStyle: TextStyle(color: themeColor),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: themeColor),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: themeColor.withOpacity(0.5)),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
     );

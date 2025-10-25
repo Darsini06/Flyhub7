@@ -18,7 +18,8 @@ function Sidebar() {
             <li><Link to="/services"><FaServicestack /> Services</Link></li>
 <li><Link to="/approval"><FaServicestack /> Approved</Link></li>
              <li><Link to="/rejected"><FaTimesCircle /> Rejected</Link></li>
-
+ <li><Link to="/pilot"><FaTimesCircle />Pilots</Link></li>
+  <li><Link to="/job"><FaTimesCircle />Jobs</Link></li>
           <li><Link to="/settings"><FaCogs /> Settings</Link></li>
         </ul>
       </nav>

@@ -2,22 +2,19 @@ import mongoose from "mongoose";
 import { Seller } from "./seller.model.js";
 
 const certificationSchema = new mongoose.Schema({
-  filename: { type: String, required: true },
-  contentType: { type: String, required: true },
-  data: { type: Buffer, required: true },
+  url: { type: String, required: true },
 });
 
 const fileSchema = new mongoose.Schema({
-  filename: { type: String, required: true },
-  contentType: { type: String, required: true },
-  data: { type: Buffer, required: true },
+  url: { type: String, required: true },
 });
 
 const hirePilotSchema = new mongoose.Schema(
   {
     pilotId: { type: String, unique: true },
-    sellerId: { type: mongoose.Schema.Types.ObjectId, ref: "Seller", required: true },
     pilotName: { type: String, required: true },
+    pilotCompany: { type: String },
+    location: { type: String },
     availability: { type: Boolean, default: true },
     specification: { type: String },
     price: {
@@ -29,22 +26,32 @@ const hirePilotSchema = new mongoose.Schema(
     description: { type: String },
     email: { type: String, required: true },
     phoneNumber: { type: String, required: true },
+    status: { type: String, default: "pending" },
+    sellerId: { type: String, required: true }, // store Seller.customId
   },
   { timestamps: true }
 );
 
-// Pre-save hook to generate pilotId like SELLERP001
+// Auto-generate pilotId per seller
 hirePilotSchema.pre("save", async function (next) {
   if (this.isNew && !this.pilotId && this.sellerId) {
-    const seller = await Seller.findById(this.sellerId);
+    const seller = await Seller.findOne({ customId: this.sellerId });
     if (!seller) throw new Error("Seller not found");
 
-    const count = await mongoose.models.HirePilot.countDocuments({ sellerId: this.sellerId });
+    const count = await mongoose.models.HirePilot.countDocuments({
+      sellerId: this.sellerId,
+    });
     const number = String(count + 1).padStart(3, "0");
     this.pilotId = `${seller.customId}P${number}`;
+
+    // Assign seller email & phone automatically
+    this.email = seller.email;
+    this.phoneNumber = seller.phoneNumber;
   }
   next();
 });
 
-export const HirePilot =
+const HirePilot =
   mongoose.models.HirePilot || mongoose.model("HirePilot", hirePilotSchema);
+
+export default HirePilot;

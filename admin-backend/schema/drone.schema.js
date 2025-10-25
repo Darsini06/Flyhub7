@@ -39,7 +39,9 @@ export const droneTypeDefs = gql`
   type Query {
     drones: [Drone!]
     drone(id: ID!): Drone
-    rejectedDrones: [Drone!]
+    rejectedDrones(sellerId: String!): [Drone!]
+      approvedDrones(sellerId: String!): [Drone!]
+      pendingDrones(sellerId: String!): [Drone!]
   }
 
   type Mutation {

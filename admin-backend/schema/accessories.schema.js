@@ -1,18 +1,29 @@
 import { gql } from "apollo-server-express";
 
 export const accessoryTypeDefs = gql`
+  type WishlistUser {
+    userId: ID!
+    addedAt: String
+  }
+
+  type SellerInfo {
+    email: String
+    phoneNumber: String
+  }
+
   type Accessory {
-    id: ID!                        # MongoDB _id
-    accessoryId: String         # Auto-generated: SELLER0001A0001
+    accessoryId: String
     name: String!
     brand: String!
-    category: String              # Optional (e.g., charger, case, propeller)
+    category: String
     price: Float!
     description: String!
     image: String
-    quantity: Int!                # ✅ Quantity of the accessory
-    status: String!               # pending / approved / rejected
-    sellerId: String              # Seller reference ID (optional for frontend)
+    quantity: Int
+    status: String!
+    wishlist: [WishlistUser]
+    sellerId: String
+    sellerInfo: SellerInfo
   }
 
   input AccessoryInput {
@@ -23,19 +34,21 @@ export const accessoryTypeDefs = gql`
     description: String!
     image: String
     quantity: Int
-    sellerId: ID!                 # Seller required to generate accessoryId
+    sellerId: String!
   }
 
   type Query {
-    accessories: [Accessory!]!              # Get all accessories
-    accessory(id: ID!): Accessory           # Get single accessory
-    rejectedAccessories: [Accessory!]!     # Get all rejected accessories
+    accessories: [Accessory!]!
+    accessory(accessoryId: String!): Accessory
+    rejectedAccessories(sellerId: String!): [Accessory!]
+        approvedAccessories(sellerId: String!): [Accessory!]
+        pendingAccessories(sellerId: String!): [Accessory!]
   }
 
   type Mutation {
     createAccessory(input: AccessoryInput!): Accessory
-    updateAccessory(id: ID!, input: AccessoryInput!): Accessory
-    updateAccessoryStatus(id: ID!, status: String!): Accessory
-    deleteAccessory(id: ID!): Accessory
+    updateAccessory(accessoryId: String!, input: AccessoryInput!): Accessory
+    updateAccessoryStatus(accessoryId: String!, status: String!): Accessory
+    deleteAccessory(accessoryId: String!): Accessory
   }
 `;

@@ -1,260 +1,120 @@
-// import React, { useState, useEffect } from "react";
-// import "../styles/Page.css";
-//
-// const GRAPHQL_URL = "http://127.0.0.1:5001/graphql"; // Your GraphQL endpoint
-//
-// function Parts() {
-//   const [parts, setParts] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
-//
-//   // Fetch parts from backend GraphQL API
-//   useEffect(() => {
-//     const fetchParts = async () => {
-//       setLoading(true);
-//       setError(null);
-//
-//       const query = `
-//         query {
-//           parts {
-//             id
-//             name
-//             brand
-//             price
-//             description
-//             image
-//             status
-//           }
-//         }
-//       `;
-//
-//       try {
-//         const response = await fetch(GRAPHQL_URL, {
-//           method: "POST",
-//           headers: { "Content-Type": "application/json" },
-//           body: JSON.stringify({ query }),
-//         });
-//
-//         const result = await response.json();
-//
-//         if (result.errors) {
-//           setError(result.errors[0].message);
-//           console.error("GraphQL errors:", result.errors);
-//         } else {
-//           const rejectedParts = JSON.parse(localStorage.getItem("rejectedParts")) || [];
-//           const filteredParts = result.data.parts.filter(
-//             (part) => !rejectedParts.some((p) => p.id === part.id)
-//           );
-//           setParts(filteredParts);
-//         }
-//       } catch (err) {
-//         setError("Network error: " + err.message);
-//         console.error("Fetch error:", err);
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-//
-//     fetchParts();
-//   }, []);
-//
-//   // Approve or reject part via GraphQL mutation
-//   const handleApproval = async (id, status) => {
-//     const mutation = `
-//       mutation {
-//         updatePartStatus(id: "${id}", status: "${status}") {
-//           id
-//           name
-//           brand
-//
-//           price
-//           description
-//           image
-//           status
-//         }
-//       }
-//     `;
-//
-//     try {
-//       const response = await fetch(GRAPHQL_URL, {
-//         method: "POST",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify({ query: mutation }),
-//       });
-//
-//       const result = await response.json();
-//
-//       if (result.errors) {
-//         console.error("GraphQL errors:", result.errors);
-//       } else {
-//         const updatedPart = result.data.updatePartStatus;
-//
-//         // Update state
-//         setParts((prev) =>
-//           prev
-//             .map((part) => (part.id === id ? { ...part, status: updatedPart.status } : part))
-//             .filter((part) => part.status !== "rejected") // remove rejected
-//         );
-//
-//         // Store rejected parts in localStorage
-//         if (status === "rejected") {
-//           const storedRejected = JSON.parse(localStorage.getItem("rejectedParts")) || [];
-//           if (!storedRejected.find((p) => p.id === updatedPart.id)) {
-//             storedRejected.push(updatedPart);
-//             localStorage.setItem("rejectedParts", JSON.stringify(storedRejected));
-//           }
-//         }
-//       }
-//     } catch (err) {
-//       console.error("Error updating part status:", err);
-//     }
-//   };
-//
-//   if (loading) return <p>Loading parts...</p>;
-//   if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
-//
-//   return (
-//     <div className="page">
-//       <h2>🛠️ Parts Approval Dashboard</h2>
-//       <div className="drone-cards">
-//         {parts.length === 0 && <p>No parts to approve.</p>}
-//         {parts.map((part) => (
-//           <div key={part.id} className="drone-card">
-//             <img src={part.image} alt={part.name} className="drone-image" />
-//             <h3>{part.name}</h3>
-//             <p><strong>Brand:</strong> {part.brand}</p>
-//             <p><strong>Part Number:</strong> {part.partNumber}</p>
-//             <p><strong>Price:</strong> ${part.price}</p>
-//             <p><strong>Description:</strong> {part.description}</p>
-//             <p><strong>Status:</strong> {part.status}</p>
-//
-//             {part.status.toLowerCase() === "pending" && (
-//               <div className="actions">
-//                 <button onClick={() => handleApproval(part.id, "approved")}>✅ Approve</button>
-//                 <button onClick={() => handleApproval(part.id, "rejected")}>❌ Reject</button>
-//               </div>
-//             )}
-//           </div>
-//         ))}
-//       </div>
-//     </div>
-//   );
-// }
-//
-// export default Parts;
-
 import React, { useState, useEffect } from "react";
-import "../styles/Page.css";
+import { useNavigate } from "react-router-dom";
+import "../styles/Parts.css";
 
-const GRAPHQL_URL = "http://127.0.0.1:5001/graphql"; // Your GraphQL endpoint
+const GRAPHQL_URL = "http://192.168.1.110:5001/graphql";
 
 function Parts() {
+  const navigate = useNavigate();
   const [parts, setParts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch parts from backend GraphQL API
-  useEffect(() => {
-    const fetchParts = async () => {
-      setLoading(true);
-      setError(null);
+  // Fetch all pending parts
+  const fetchParts = async () => {
+    setLoading(true);
+    setError(null);
 
-      const query = `
-        query {
-          parts {
-            id
-            partId       # ✅ Include custom partId
-            name
-            brand
-            price
-            description
-            image
-            status
-            quantity    # ✅ Include quantity
-          }
-        }
-      `;
-
-      try {
-        const response = await fetch(GRAPHQL_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query }),
-        });
-
-        const result = await response.json();
-
-        if (result.errors) {
-          setError(result.errors[0].message);
-          console.error("GraphQL errors:", result.errors);
-        } else {
-          const rejectedParts = JSON.parse(localStorage.getItem("rejectedParts")) || [];
-          const filteredParts = result.data.parts.filter(
-            (part) => !rejectedParts.some((p) => p.id === part.id)
-          );
-          setParts(filteredParts);
-        }
-      } catch (err) {
-        setError("Network error: " + err.message);
-        console.error("Fetch error:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchParts();
-  }, []);
-
-  // Approve or reject part via GraphQL mutation
-  const handleApproval = async (id, status) => {
-    const mutation = `
-      mutation {
-        updatePartStatus(id: "${id}", status: "${status}") {
-          id
-          partId       # ✅ Include partId in response
+    const query = `
+      query GetParts {
+        parts {
+          partId
           name
           brand
           price
           description
           image
+          quantity
           status
-          quantity    # ✅ Include quantity in response
         }
       }
     `;
 
     try {
-      const response = await fetch(GRAPHQL_URL, {
+      const res = await fetch(GRAPHQL_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: mutation }),
+        body: JSON.stringify({ query }),
       });
 
-      const result = await response.json();
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+      const result = await res.json();
 
       if (result.errors) {
-        console.error("GraphQL errors:", result.errors);
-      } else {
-        const updatedPart = result.data.updatePartStatus;
+        setError(result.errors[0].message);
+        setParts([]);
+        return;
+      }
 
-        // Update state
-        setParts((prev) =>
-          prev
-            .map((part) => (part.id === id ? { ...part, status: updatedPart.status } : part))
-            .filter((part) => part.status !== "rejected") // remove rejected
-        );
+      const pendingParts = result.data.parts.filter(
+        (p) => p.status.toLowerCase() === "pending"
+      );
+      setParts(pendingParts);
+      console.log("Fetched pending parts:", pendingParts);
+    } catch (err) {
+      console.error("Fetch error:", err);
+      setError("Network error: " + err.message);
+      setParts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        // Store rejected parts in localStorage
-        if (status === "rejected") {
-          const storedRejected = JSON.parse(localStorage.getItem("rejectedParts")) || [];
-          if (!storedRejected.find((p) => p.id === updatedPart.id)) {
-            storedRejected.push(updatedPart);
-            localStorage.setItem("rejectedParts", JSON.stringify(storedRejected));
-          }
+  useEffect(() => {
+    fetchParts();
+  }, []);
+
+  // Approve or Reject a part using GraphQL variables (safe)
+  const handleApproval = async (partId, newStatus) => {
+    console.log(`Updating part ${partId} to ${newStatus}`);
+
+    const mutation = `
+      mutation UpdatePartStatus($partId: String!, $status: String!) {
+        updatePartStatus(partId: $partId, status: $status) {
+          partId
+          status
         }
       }
+    `;
+
+    try {
+      const res = await fetch(GRAPHQL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: mutation,
+          variables: { partId, status: newStatus },
+        }),
+      });
+
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+      const result = await res.json();
+      console.log("Mutation result:", result);
+
+      if (result.errors) {
+        alert(`Error updating part: ${result.errors[0].message}`);
+        return;
+      }
+
+      const updatedPart = result.data.updatePartStatus;
+
+      // Remove from pending list
+      setParts((prevParts) =>
+        prevParts.filter((p) => p.partId !== updatedPart.partId)
+      );
+
+      alert(`Part ${newStatus} successfully!`);
+
+      // Navigate based on status
+      setTimeout(() => {
+        if (newStatus.toLowerCase() === "approved") navigate("/approval");
+        else if (newStatus.toLowerCase() === "rejected") navigate("/rejected");
+      }, 500);
     } catch (err) {
-      console.error("Error updating part status:", err);
+      console.error("Error updating part:", err);
+      alert(`Network error: ${err.message}`);
     }
   };
 
@@ -263,24 +123,38 @@ function Parts() {
 
   return (
     <div className="page">
-      <h2>🛠️ Parts Approval Dashboard</h2>
-      <div className="drone-cards">
+      <h2>🛠 Parts Approval Dashboard</h2>
+      <div className="parts-cards">
         {parts.length === 0 && <p>No parts to approve.</p>}
         {parts.map((part) => (
-          <div key={part.id} className="drone-card">
-            <img src={part.image} alt={part.name} className="drone-image" />
+          <div key={part.partId} className="part-card">
+            {part.image ? (
+              <img src={part.image} alt={part.name} className="part-image" />
+            ) : (
+              <div className="part-image placeholder">No Image</div>
+            )}
             <h3>{part.name}</h3>
-            <p><strong>Part ID:</strong> {part.partId}</p> {/* ✅ Display partId */}
+            <p><strong>Part ID:</strong> {part.partId}</p>
             <p><strong>Brand:</strong> {part.brand}</p>
-            <p><strong>Price:</strong> ${part.price}</p>
-            <p><strong>Quantity:</strong> {part.quantity}</p> {/* ✅ Display quantity */}
+            <p><strong>Price:</strong> ₹{part.price}</p>
+            <p><strong>Quantity:</strong> {part.quantity}</p>
             <p><strong>Description:</strong> {part.description}</p>
             <p><strong>Status:</strong> {part.status}</p>
 
             {part.status.toLowerCase() === "pending" && (
               <div className="actions">
-                <button onClick={() => handleApproval(part.id, "approved")}>✅ Approve</button>
-                <button onClick={() => handleApproval(part.id, "rejected")}>❌ Reject</button>
+                <button
+                  onClick={() => handleApproval(part.partId, "approved")}
+                  disabled={loading}
+                >
+                  ✅ Approve
+                </button>
+                <button
+                  onClick={() => handleApproval(part.partId, "rejected")}
+                  disabled={loading}
+                >
+                  ❌ Reject
+                </button>
               </div>
             )}
           </div>

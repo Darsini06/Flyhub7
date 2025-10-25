@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "../styles/Regulatory.css";
 
-const GRAPHQL_URL = "http://127.0.0.1:5001/graphql";
+const GRAPHQL_URL = "http://192.168.1.110:5001/graphql";
 
 function RegulatoryPage() {
   const [title, setTitle] = useState("");

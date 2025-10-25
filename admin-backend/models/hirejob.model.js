@@ -3,7 +3,7 @@ import { Seller } from "./seller.model.js";
 
 const hireJobSchema = new mongoose.Schema(
   {
-    jobId: { type: String }, // not unique, will store generated ID
+    jobId: { type: String }, // Auto-generated per seller
     jobName: { type: String, required: true },
     companyName: { type: String, required: true },
     jobType: String,
@@ -12,30 +12,30 @@ const hireJobSchema = new mongoose.Schema(
     salary: String,
     description: String,
     requirement: String,
-    email: String,
-    phoneNumber: String,
+    email: String, // will be populated from Seller
+    phoneNumber: String, // will be populated from Seller
     status: { type: String, default: "pending" },
-    sellerId: { type: mongoose.Schema.Types.ObjectId, ref: "Seller", required: true },
+    sellerId: { type: String, required: true }, // stores Seller.customId
   },
   { timestamps: true }
 );
 
-// Compound index to ensure unique jobId per seller (optional but safe)
-hireJobSchema.index({ sellerId: 1, jobId: 1 }, { unique: true });
-
-// Pre-save hook to generate jobId automatically: seller.customId + "J" + number
+// Auto-generate jobId per seller
 hireJobSchema.pre("save", async function (next) {
   try {
     if (this.isNew && !this.jobId && this.sellerId) {
-      const seller = await Seller.findById(this.sellerId);
+      const seller = await Seller.findOne({ customId: this.sellerId });
       if (!seller) throw new Error("Seller not found");
 
       const count = await mongoose.models.HireJob.countDocuments({
         sellerId: this.sellerId,
       });
-
       const jobNumber = String(count + 1).padStart(3, "0");
-      this.jobId = `${seller.customId}J${jobNumber}`; // ✅ consistent naming
+      this.jobId = `${seller.customId}J${jobNumber}`;
+
+      // populate email and phoneNumber from Seller
+      this.email = seller.email;
+      this.phoneNumber = seller.phoneNumber;
     }
     next();
   } catch (err) {

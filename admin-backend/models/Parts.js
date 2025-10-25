@@ -1,11 +1,6 @@
 import mongoose from "mongoose";
 import { Seller } from "./seller.model.js";
 
-const counterSchema = new mongoose.Schema({
-  _id: String,
-  seq: { type: Number, default: 0 },
-});
-const Counter = mongoose.models.Counter || mongoose.model("Counter", counterSchema);
 
 async function getNextSequence(prefix) {
   const ret = await Counter.findByIdAndUpdate(
@@ -16,30 +11,32 @@ async function getNextSequence(prefix) {
   return ret.seq;
 }
 
-const partSchema = new mongoose.Schema({
-  partId: { type: String, unique: true },
-  name: { type: String, required: true },
-  brand: { type: String, required: true },
-  price: { type: Number, required: true },
-  description: { type: String, required: true },
-  image: { type: String },
-  quantity: { type: Number, default: 1 },
-  status: { type: String, default: "pending" },
-  sellerId: { type: mongoose.Schema.Types.ObjectId, ref: "Seller", required: true },
-  sellerCustomId: { type: String }
-}, { timestamps: true });
+const partSchema = new mongoose.Schema(
+  {
+    partId: { type: String, unique: true },
+    name: { type: String, required: true },
+    brand: { type: String, required: true },
+    price: { type: Number, required: true },
+    description: { type: String, required: true },
+    image: { type: String },
+    quantity: { type: Number, default: 1 },
+    status: { type: String, default: "pending" },
+    sellerId: { type: String, required: true }, // stores Seller.customId
+  },
+  { timestamps: true }
+);
 
+// Auto-generate partId per seller
 partSchema.pre("save", async function (next) {
-  if (this.isNew && !this.partId) {
-    const seller = await Seller.findById(this.sellerId);
+  if (this.isNew && !this.partId && this.sellerId) {
+    const seller = await Seller.findOne({ customId: this.sellerId });
     if (!seller) throw new Error("Seller not found");
 
-    const prefix = seller.customId + "P";
-    const nextSeq = await getNextSequence(prefix);
-    this.partId = prefix + String(nextSeq).padStart(4, "0");
-    this.sellerCustomId = seller.customId;
+    const count = await mongoose.models.Part.countDocuments({ sellerId: this.sellerId });
+    const partNumber = String(count + 1).padStart(4, "0");
+    this.partId = `${seller.customId}P${partNumber}`;
   }
   next();
 });
 
-export default mongoose.model("Part", partSchema);
+export const Part = mongoose.models.Part || mongoose.model("Part", partSchema);

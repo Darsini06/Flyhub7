@@ -9,10 +9,12 @@ import Accessories from "./pages/Accessories";
 import Rejected from "./pages/Rejected";
 import Services from "./pages/Service";
 import Rentals from "./pages/Rental";
+import HirePilot from "./pages/HirePilot";
+import HireJob from "./pages/HireJob";
 import Settings from "./pages/Settings";
 import SellerApprovalPanel from "./pages/SellerApprovalPanel";
 import "./App.css";
-import Approval from "./pages/Approved";
+import Approved from "./pages/Approved";
 
 export default function App() {
   return (
@@ -28,8 +30,10 @@ export default function App() {
             <Route path="/rentals" element={<Rentals/>} />
           <Route path="/rejected" element={<Rejected />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/pilot" element={<HirePilot />} />
+          <Route path="/job" element={<HireJob />} />
            <Route path="/seller" element={<SellerApprovalPanel />} />
-           <Route path="/approval" element={<Approval/>} />
+           <Route path="/approval" element={<Approved/>} />
         </Routes>
       </Layout>
     </Router>

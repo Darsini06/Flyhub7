@@ -1,157 +1,20 @@
 //import { Rental } from "../models/rental.js";
-//
-//export const rentalResolvers = {
-//  Query: {
-//    rentals: async () => await Rental.find(),
-//    rental: async (_, { id }) => await Rental.findById(id),
-//  },
-//
-//  Mutation: {
-//    createRental: async (_, { input }) => {
-//      const newRental = new Rental(input);
-//      await newRental.save();
-//      return newRental;
-//    },
-//
-//    updateRentalStatus: async (_, { id, status }) => {
-//      return await Rental.findByIdAndUpdate(
-//        id,
-//        { status },
-//        { new: true }
-//      );
-//    },
-//
-//    updateRental: async (_, { id, input }) => {
-//      return await Rental.findByIdAndUpdate(
-//        id,
-//        input,
-//        { new: true }
-//      );
-//    },
-//
-//    deleteRental: async (_, { id }) => {
-//      return await Rental.findByIdAndDelete(id);
-//    },
-//  },
-//};
-//import { Rental } from "../models/rental.js";
 //import { Seller } from "../models/seller.model.js";
 //
 //export const rentalResolvers = {
 //  Query: {
-//    rentals: async () => {
-//      try {
-//        return await Rental.getWithSellerInfo();
-//      } catch (err) {
-//        console.error("Error fetching rentals:", err);
-//        throw new Error("Failed to fetch rentals");
-//      }
-//    },
-//    rental: async (_, { rentalId }) => {
-//      try {
-//        const rental = await Rental.findOne({ rentalId });
-//        if (!rental) throw new Error("Rental not found");
-//
-//        const seller = await Seller.findOne({ customId: rental.sellerId });
-//        return {
-//          ...rental.toObject(),
-//          sellerInfo: seller ? { email: seller.email, phoneNumber: seller.phoneNumber } : null,
-//        };
-//      } catch (err) {
-//        console.error("Error fetching rental:", err);
-//        throw new Error("Failed to fetch rental");
-//      }
-//    },
-//  },
-//
-//  Mutation: {
-//    createRental: async (_, { input }) => {
-//      try {
-//        const seller = await Seller.findOne({ customId: input.sellerId });
-//        if (!seller) throw new Error("Seller not found");
-//
-//        const newRental = new Rental(input);
-//        const saved = await newRental.save();
-//
-//        return {
-//          ...saved.toObject(),
-//          sellerInfo: { email: seller.email, phoneNumber: seller.phoneNumber },
-//        };
-//      } catch (err) {
-//        console.error("Error creating rental:", err);
-//        throw new Error("Failed to create rental");
-//      }
-//    },
-//
-//    updateRentalStatus: async (_, { rentalId, status }) => {
-//      try {
-//        const updated = await Rental.findOneAndUpdate({ rentalId }, { status }, { new: true });
-//        if (!updated) throw new Error("Rental not found");
-//
-//        const seller = await Seller.findOne({ customId: updated.sellerId });
-//        return {
-//          ...updated.toObject(),
-//          sellerInfo: seller ? { email: seller.email, phoneNumber: seller.phoneNumber } : null,
-//        };
-//      } catch (err) {
-//        console.error("Error updating rental status:", err);
-//        throw new Error("Failed to update rental status");
-//      }
-//    },
-//
-//    updateRental: async (_, { rentalId, input }) => {
-//      try {
-//        const updated = await Rental.findOneAndUpdate({ rentalId }, input, { new: true });
-//        if (!updated) throw new Error("Rental not found");
-//
-//        const seller = await Seller.findOne({ customId: updated.sellerId });
-//        return {
-//          ...updated.toObject(),
-//          sellerInfo: seller ? { email: seller.email, phoneNumber: seller.phoneNumber } : null,
-//        };
-//      } catch (err) {
-//        console.error("Error updating rental:", err);
-//        throw new Error("Failed to update rental");
-//      }
-//    },
-//
-//    deleteRental: async (_, { rentalId }) => {
-//      try {
-//        const deleted = await Rental.findOneAndDelete({ rentalId });
-//        if (!deleted) throw new Error("Rental not found");
-//
-//        const seller = await Seller.findOne({ customId: deleted.sellerId });
-//        return {
-//          ...deleted.toObject(),
-//          sellerInfo: seller ? { email: seller.email, phoneNumber: seller.phoneNumber } : null,
-//        };
-//      } catch (err) {
-//        console.error("Error deleting rental:", err);
-//        throw new Error("Failed to delete rental");
-//      }
-//    },
-//  },
-////};
-//
-//import { Rental } from "../models/rental.js";
-//import { Seller } from "../models/seller.model.js";
-//
-//export const rentalResolvers = {
-//  Query: {
-//    // Get all rentals with seller info
 //    rentals: async () => {
 //      try {
 //        return await Rental.getWithSellerInfo();
 //      } catch (error) {
 //        console.error("Error fetching rentals:", error);
-//        throw new Error("Failed to fetch rentals");
+//        throw new Error("Failed to fetch rentals: " + error.message);
 //      }
 //    },
 //
-//    // Get one rental by UIN
-//    rental: async (_, { uin }) => {
+//    rental: async (_, { rentalId }) => {
 //      try {
-//        const rental = await Rental.findOne({ uin });
+//        const rental = await Rental.findOne({ rentalId });
 //        if (!rental) throw new Error("Rental not found");
 //
 //        const seller = await Seller.findOne({ customId: rental.sellerId });
@@ -164,11 +27,10 @@
 //        };
 //      } catch (error) {
 //        console.error("Error fetching rental:", error);
-//        throw new Error("Failed to fetch rental");
+//        throw new Error("Failed to fetch rental: " + error.message);
 //      }
 //    },
 //
-//    // Get all rejected rentals
 //    rejectedRentals: async () => {
 //      try {
 //        const rentals = await Rental.find({ status: "rejected" });
@@ -186,24 +48,22 @@
 //        });
 //      } catch (error) {
 //        console.error("Error fetching rejected rentals:", error);
-//        throw new Error("Failed to fetch rejected rentals");
+//        throw new Error("Failed to fetch rejected rentals: " + error.message);
 //      }
 //    },
 //  },
 //
 //  Mutation: {
-//    // Create a new rental
 //    createRental: async (_, { input }) => {
 //      try {
-//        const { name, brand, location, pricePerHour, pricePerDay, description, image, quantity, sellerId, uin } = input;
+//        const { name, brand, location, pricePerHour, pricePerDay, description, image, quantity, sellerId } = input;
 //
-//        // Check if seller exists
+//        if (!name || !sellerId) throw new Error("Missing required fields: name, sellerId");
+//
 //        const seller = await Seller.findOne({ customId: sellerId });
 //        if (!seller) throw new Error(`Seller with ID ${sellerId} not found`);
 //
-//        // Create new rental
 //        const newRental = new Rental({
-//          uin,
 //          name,
 //          brand,
 //          location,
@@ -211,7 +71,7 @@
 //          pricePerDay,
 //          description,
 //          image,
-//          quantity,
+//          quantity: quantity || 1,
 //          status: "pending",
 //          sellerId,
 //        });
@@ -227,14 +87,13 @@
 //        };
 //      } catch (error) {
 //        console.error("❌ Error creating rental:", error);
-//        throw new Error("Failed to create rental");
+//        throw new Error("Failed to create rental: " + error.message);
 //      }
 //    },
 //
-//    // Update rental fields by UIN
-//    updateRental: async (_, { uin, input }) => {
+//    updateRental: async (_, { rentalId, input }) => {
 //      try {
-//        const updatedRental = await Rental.findOneAndUpdate({ uin }, input, { new: true });
+//        const updatedRental = await Rental.findOneAndUpdate({ rentalId }, input, { new: true });
 //        if (!updatedRental) throw new Error("Rental not found");
 //
 //        const seller = await Seller.findOne({ customId: updatedRental.sellerId });
@@ -247,14 +106,13 @@
 //        };
 //      } catch (error) {
 //        console.error("Error updating rental:", error);
-//        throw new Error("Failed to update rental");
+//        throw new Error("Failed to update rental: " + error.message);
 //      }
 //    },
 //
-//    // Update rental status by UIN
-//    updateRentalStatus: async (_, { uin, status }) => {
+//    updateRentalStatus: async (_, { rentalId, status }) => {
 //      try {
-//        const updated = await Rental.findOneAndUpdate({ uin }, { status }, { new: true });
+//        const updated = await Rental.findOneAndUpdate({ rentalId }, { status }, { new: true });
 //        if (!updated) throw new Error("Rental not found");
 //
 //        const seller = await Seller.findOne({ customId: updated.sellerId });
@@ -267,14 +125,13 @@
 //        };
 //      } catch (error) {
 //        console.error("Error updating rental status:", error);
-//        throw new Error("Failed to update rental status");
+//        throw new Error("Failed to update rental status: " + error.message);
 //      }
 //    },
 //
-//    // Delete rental by UIN
-//    deleteRental: async (_, { uin }) => {
+//    deleteRental: async (_, { rentalId }) => {
 //      try {
-//        const deleted = await Rental.findOneAndDelete({ uin });
+//        const deleted = await Rental.findOneAndDelete({ rentalId });
 //        if (!deleted) throw new Error("Rental not found");
 //
 //        const seller = await Seller.findOne({ customId: deleted.sellerId });
@@ -287,12 +144,11 @@
 //        };
 //      } catch (error) {
 //        console.error("Error deleting rental:", error);
-//        throw new Error("Failed to delete rental");
+//        throw new Error("Failed to delete rental: " + error.message);
 //      }
 //    },
 //  },
 //};
-
 import { Rental } from "../models/rental.js";
 import { Seller } from "../models/seller.model.js";
 
@@ -307,9 +163,9 @@ export const rentalResolvers = {
       }
     },
 
-    rental: async (_, { uin }) => {
+    rental: async (_, { rentalId }) => {
       try {
-        const rental = await Rental.findOne({ uin });
+        const rental = await Rental.findOne({ rentalId });
         if (!rental) throw new Error("Rental not found");
 
         const seller = await Seller.findOne({ customId: rental.sellerId });
@@ -346,25 +202,45 @@ export const rentalResolvers = {
         throw new Error("Failed to fetch rejected rentals: " + error.message);
       }
     },
+
+    // ✅ Approved rentals for a seller
+    approvedRentals: async (_, { sellerId }) => {
+      return Rental.find({ sellerId, status: "approved" });
+    },
+
+    // ✅ Pending rentals for a seller
+    pendingRentals: async (_, { sellerId }) => {
+      return Rental.find({ sellerId, status: "pending" });
+    },
+
+    // ✅ Rejected rentals for a seller
+    rejectedRentals: async (_, { sellerId }) => {
+      return Rental.find({ sellerId, status: "rejected" });
+    },
   },
 
   Mutation: {
     createRental: async (_, { input }) => {
       try {
-        const { name, brand, location, pricePerHour, pricePerDay, description, image, quantity, sellerId, uin } = input;
+        const {
+          name,
+          brand,
+          location,
+          pricePerHour,
+          pricePerDay,
+          description,
+          image,
+          quantity,
+          sellerId,
+        } = input;
 
-        if (!name || !uin || !sellerId) throw new Error("Missing required fields: name, uin, sellerId");
+        if (!name || !sellerId)
+          throw new Error("Missing required fields: name, sellerId");
 
-        // Check if seller exists
         const seller = await Seller.findOne({ customId: sellerId });
         if (!seller) throw new Error(`Seller with ID ${sellerId} not found`);
 
-        // Check for duplicate UIN
-        const existingRental = await Rental.findOne({ uin });
-        if (existingRental) throw new Error(`Rental with UIN ${uin} already exists`);
-
         const newRental = new Rental({
-          uin,
           name,
           brand,
           location,
@@ -392,9 +268,13 @@ export const rentalResolvers = {
       }
     },
 
-    updateRental: async (_, { uin, input }) => {
+    updateRental: async (_, { rentalId, input }) => {
       try {
-        const updatedRental = await Rental.findOneAndUpdate({ uin }, input, { new: true });
+        const updatedRental = await Rental.findOneAndUpdate(
+          { rentalId },
+          input,
+          { new: true }
+        );
         if (!updatedRental) throw new Error("Rental not found");
 
         const seller = await Seller.findOne({ customId: updatedRental.sellerId });
@@ -411,9 +291,13 @@ export const rentalResolvers = {
       }
     },
 
-    updateRentalStatus: async (_, { uin, status }) => {
+    updateRentalStatus: async (_, { rentalId, status }) => {
       try {
-        const updated = await Rental.findOneAndUpdate({ uin }, { status }, { new: true });
+        const updated = await Rental.findOneAndUpdate(
+          { rentalId },
+          { status },
+          { new: true }
+        );
         if (!updated) throw new Error("Rental not found");
 
         const seller = await Seller.findOne({ customId: updated.sellerId });
@@ -430,9 +314,9 @@ export const rentalResolvers = {
       }
     },
 
-    deleteRental: async (_, { uin }) => {
+    deleteRental: async (_, { rentalId }) => {
       try {
-        const deleted = await Rental.findOneAndDelete({ uin });
+        const deleted = await Rental.findOneAndDelete({ rentalId });
         if (!deleted) throw new Error("Rental not found");
 
         const seller = await Seller.findOne({ customId: deleted.sellerId });
@@ -450,4 +334,3 @@ export const rentalResolvers = {
     },
   },
 };
-
