@@ -1,6 +1,6 @@
 import { HireJob } from "../models/hirejob.model.js";
 import { Seller } from "../models/seller.model.js";
-
+import { sendSellerStatusMail } from "../utils/emailService.js";
 export const jobResolvers = {
   Query: {
     jobs: async () => await HireJob.find().sort({ createdAt: -1 }),
@@ -38,8 +38,37 @@ export const jobResolvers = {
     updateJob: async (_, { jobId, input }) =>
       await HireJob.findOneAndUpdate({ jobId }, input, { new: true }),
 
-    updateStatus: async (_, { jobId, status }) =>
-      await HireJob.findOneAndUpdate({ jobId }, { status }, { new: true }),
+    updateStatus: async (_, { jobId, status }) => {
+          try {
+            const updated = await Job.findOneAndUpdate(
+              { jobId },
+              { status },
+              { new: true }
+            );
+            if (!updated) throw new Error("Job not found");
+
+            const seller = await Seller.findOne({ customId: updated.sellerId });
+            if (seller && seller.email) {
+              await sendSellerStatusMail({
+                to: seller.email,
+                productType: "jobs",
+                productName: updated.name,
+                status,
+              });
+            }
+
+            return {
+              ...updated.toObject(),
+              sellerInfo: seller
+                ? { email: seller.email, phoneNumber: seller.phoneNumber }
+                : null,
+            };
+          } catch (err) {
+            console.error("Error updating job status:", err);
+            throw new Error("Failed to update job status");
+          }
+        },
+
 
     deleteJob: async (_, { jobId }) =>
       await HireJob.findOneAndDelete({ jobId }),

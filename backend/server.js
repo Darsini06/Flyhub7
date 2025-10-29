@@ -1,12 +1,12 @@
 const express = require('express');
 const { ApolloServer } = require('apollo-server-express');
 const dotenv = require('dotenv');
+dotenv.config(); // Moved to the top
 const connectDB = require('./src/config/db');
 const typeDefs = require('./src/schema/typeDefs');
 const resolvers = require('./src/resolvers/index'); // make sure path is correct
 const cors = require('cors');
 
-dotenv.config();
 const app = express();
 app.use(cors());
 app.use(express.json());

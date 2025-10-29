@@ -29,7 +29,7 @@ export const serviceTypeDefs = gql`
     location: String!
     description: String
     price: Float!
-    image: String
+    image:String
     sellerId: String! # must be Seller.customId
   }
 

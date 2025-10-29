@@ -63,7 +63,7 @@ class _AddHirePilotFormState extends State<AddHirePilotForm> {
   String get _addHirePilotMutation => '''
     mutation AddHirePilot(\$input: HirePilotInput!) {
       addHirePilot(input: \$input) {
-        id
+        
         pilotId
         pilotName
         pilotCompany

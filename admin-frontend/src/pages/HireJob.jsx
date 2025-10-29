@@ -7,6 +7,7 @@ function HireJobsDashboard() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [filterStatus, setFilterStatus] = useState("all");
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -62,6 +63,7 @@ function HireJobsDashboard() {
         }
       }
     `;
+
     try {
       const res = await fetch(GRAPHQL_URL, {
         method: "POST",
@@ -70,11 +72,11 @@ function HireJobsDashboard() {
       });
 
       const result = await res.json();
-      if (result.errors) {
-        console.error("GraphQL error:", result.errors);
-      } else {
-        setJobs(prev =>
-          prev.map(j => (j.jobId === jobId ? { ...j, status } : j))
+      if (!result.errors) {
+        setJobs((prev) =>
+          prev.map((job) =>
+            job.jobId === jobId ? { ...job, status } : job
+          )
         );
       }
     } catch (err) {
@@ -82,38 +84,63 @@ function HireJobsDashboard() {
     }
   };
 
+  const filteredJobs = jobs.filter((job) => {
+    if (filterStatus === "all") return true;
+    return job.status?.toLowerCase() === filterStatus;
+  });
+
   if (loading) return <p className="loading">Loading jobs...</p>;
   if (error) return <p className="error">Error: {error}</p>;
 
   return (
-    <div className="hire-jobs-page">
-      <h2>💼 Hire Jobs Dashboard</h2>
+    <div className="hire-jobs-container">
+      <h2 className="page-title">💼 Hire Jobs Dashboard</h2>
+
+      <div className="status-tabs">
+        {["all", "pending", "approved", "rejected"].map((status) => (
+          <button
+            key={status}
+            className={`status-tab ${filterStatus === status ? "active" : ""}`}
+            onClick={() => setFilterStatus(status)}
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </button>
+        ))}
+      </div>
+
       <div className="jobs-grid">
-        {jobs.length === 0 && <p>No jobs to display.</p>}
-        {jobs.map(job => (
+        {filteredJobs.length === 0 && (
+          <p className="empty-text">No jobs found for this status.</p>
+        )}
+        {filteredJobs.map((job) => (
           <div key={job.jobId} className="job-card">
-            <h3>{job.jobName}</h3>
-            <p><strong>Job ID:</strong> {job.jobId}</p>
-            <p><strong>Company:</strong> {job.companyName}</p>
-            <p><strong>Type:</strong> {job.jobType}</p>
-            <p><strong>Experience:</strong> {job.experience}</p>
-            <p><strong>Location:</strong> {job.location}</p>
-            <p><strong>Salary:</strong> {job.salary}</p>
-            <p><strong>Description:</strong> {job.description}</p>
-            <p><strong>Requirement:</strong> {job.requirement}</p>
-            <p><strong>Seller ID:</strong> {job.sellerId}</p>
-            <p><strong>Email:</strong> {job.email}</p>
-            <p><strong>Phone:</strong> {job.phoneNumber}</p>
-            <p><strong>Status:</strong> {job.status}</p>
+            <div className={`status-badge ${job.status?.toLowerCase()}`}>
+              {job.status}
+            </div>
+
+            <div className="job-details">
+              <h3>{job.jobName}</h3>
+              <p><strong>Company:</strong> {job.companyName}</p>
+              <p><strong>Type:</strong> {job.jobType}</p>
+              <p><strong>Experience:</strong> {job.experience}</p>
+              <p><strong>Location:</strong> {job.location}</p>
+              <p><strong>Salary:</strong> {job.salary}</p>
+              <p><strong>Description:</strong> {job.description}</p>
+              <p><strong>Requirement:</strong> {job.requirement}</p>
+              <p><strong>Email:</strong> {job.email}</p>
+              <p><strong>Phone:</strong> {job.phoneNumber}</p>
+            </div>
 
             {job.status?.toLowerCase() === "pending" && (
-              <div className="job-actions">
+              <div className="actions">
                 <button
+                  className="approve-btn"
                   onClick={() => handleApproval(job.jobId, "approved")}
                 >
                   ✅ Approve
                 </button>
                 <button
+                  className="reject-btn"
                   onClick={() => handleApproval(job.jobId, "rejected")}
                 >
                   ❌ Reject

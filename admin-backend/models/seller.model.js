@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Counter } from "./counter.model.js";
 
 // Seller Schema
 const SellerSchema = new mongoose.Schema({

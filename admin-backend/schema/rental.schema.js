@@ -48,3 +48,4 @@ export const rentalTypeDefs = gql`
     deleteRental(rentalId: String!): Rental
   }
 `;
+

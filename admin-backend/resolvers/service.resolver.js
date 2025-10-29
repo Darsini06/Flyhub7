@@ -1,6 +1,6 @@
 import { Service } from "../models/service.js";
 import { Seller } from "../models/seller.model.js";
-
+import { sendSellerStatusMail } from "../utils/emailService.js";
 export const serviceResolvers = {
   Query: {
     services: async () => {
@@ -73,21 +73,51 @@ export const serviceResolvers = {
       };
     },
 
-    updateServiceStatus: async (_, { serviceId, status }) => {
-      const updated = await Service.findOneAndUpdate(
-        { serviceId },
-        { status },
-        { new: true }
-      );
-      if (!updated) throw new Error("Service not found");
+//    updateServiceStatus: async (_, { serviceId, status }) => {
+//      const updated = await Service.findOneAndUpdate(
+//        { serviceId },
+//        { status },
+//        { new: true }
+//      );
+//      if (!updated) throw new Error("Service not found");
+//
+//      const seller = await Seller.findOne({ customId: updated.sellerId });
+//      return {
+//        ...updated.toObject(),
+//        sellerInfo: seller
+//          ? { email: seller.email, phoneNumber: seller.phoneNumber }
+//          : null,
+//      };
+//    },
+updateServiceStatus: async (_, { serviceId, status }) => {
+      try {
+        const updated = await Service.findOneAndUpdate(
+          { serviceId },
+          { status },
+          { new: true }
+        );
+        if (!updated) throw new Error("Services not found");
 
-      const seller = await Seller.findOne({ customId: updated.sellerId });
-      return {
-        ...updated.toObject(),
-        sellerInfo: seller
-          ? { email: seller.email, phoneNumber: seller.phoneNumber }
-          : null,
-      };
+        const seller = await Seller.findOne({ customId: updated.sellerId });
+        if (seller && seller.email) {
+          await sendSellerStatusMail({
+            to: seller.email,
+            productType: "services",
+            productName: updated.name,
+            status,
+          });
+        }
+
+        return {
+          ...updated.toObject(),
+          sellerInfo: seller
+            ? { email: seller.email, phoneNumber: seller.phoneNumber }
+            : null,
+        };
+      } catch (err) {
+        console.error("Error updating service status:", err);
+        throw new Error("Failed to update service status");
+      }
     },
 
     deleteService: async (_, { serviceId }) => {

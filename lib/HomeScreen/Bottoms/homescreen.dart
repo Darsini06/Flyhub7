@@ -49,7 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
 
@@ -67,21 +66,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                          onTap : (){
-                            Navigator.push(context, MaterialPageRoute(builder: (context)=> OrderDetails()));
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => OrderDetails()));
                           },
                           child: Icon(Icons.menu, color: Colors.white)),
                       Row(
                         children: [
                           GestureDetector(
-                              onTap:(){
+                              onTap: () {
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (context) => MyCartPage()),
+                                  MaterialPageRoute(
+                                      builder: (context) => MyCartPage()),
                                 );
-
                               },
-                              child: Icon(Icons.shopping_cart, color: Colors.white)),
+                              child: Icon(Icons.shopping_cart,
+                                  color: Colors.white)),
                           SizedBox(width: 20),
                           Icon(Icons.notifications, color: Colors.white),
                         ],
@@ -125,11 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-
-            if (isLoading)
-              shimmerContent()
-            else
-              ...preloadedWidgets,
+            if (isLoading) shimmerContent() else ...preloadedWidgets,
           ],
         ),
       ),
@@ -197,7 +196,6 @@ class _HomeScreenState extends State<HomeScreen> {
       Utils.bottomToast(context, "Check your Internet Connection");
     }
   }
-
 
   Widget shimmerContent() {
     return Shimmer.fromColors(
@@ -282,8 +280,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
-
 }
 
 /*ListView(

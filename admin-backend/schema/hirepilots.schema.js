@@ -108,7 +108,7 @@ const hirePilotTypeDefs = gql`
   }
 
   type HirePilot {
-    id: ID!
+
     pilotId: String
     pilotCompany: String
     location: String
@@ -158,10 +158,17 @@ const hirePilotTypeDefs = gql`
     hirePilots: [HirePilot]
     hirePilot(pilotId: String!): HirePilot
     hirePilotsBySeller(sellerId: ID!): [HirePilot]
-    approvedHirePilots: [HirePilot]
-    pendingHirePilots: [HirePilot]
-    rejectedHirePilots: [HirePilot]
     hirePilotsByStatus(status: String!): [HirePilot]
+
+
+    sellerrejectedHirePilots(sellerId: String!): [HirePilot!]
+    sellerapprovedHirePilots(sellerId: String!): [HirePilot!]
+    sellerpendingHirePilots(sellerId: String!): [HirePilot!]
+
+    buyerrejectedHirePilots(pilotId: String!): [HirePilot!]
+    buyerapprovedHirePilots(pilotId: String!): [HirePilot!]
+    buyerpendingHirePilots(pilotId: String!): [HirePilot!]
+
   }
 
   extend type Mutation {

@@ -51,3 +51,5 @@ rentalSchema.pre("save", async function (next) {
 });
 
 export const Rental = mongoose.models.Rental || mongoose.model("Rental", rentalSchema);
+
+

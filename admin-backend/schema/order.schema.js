@@ -1,76 +1,65 @@
-import { gql } from 'apollo-server-express';
+import { gql } from "apollo-server-express";
 
 export const orderTypeDefs = gql`
-  type BuyerInfo {
-    id: ID
+  type Buyer {
+    buyerId: String
     name: String
     email: String
-    phoneNumber: String
+    phone: String
+    address: String
   }
 
-  type ProductInfo {
-    productId: ID!
-    name: String!
-    quantity: Int!
-    price: Float!
+  type Item {
+    productId: String
+    type: String
+    name: String
+    price: Float
+    quantity: Int
   }
 
-  type PaymentInfo {
-    mode: String!
-    status: String!
-    transactionId: String
+  type Payment {
+    method: String
+    status: String
   }
 
   type Order {
-    id: ID!
-    orderId: String!
-    buyer: BuyerInfo!
-    products: [ProductInfo!]!
-    totalAmount: Float!
-    status: String!
-    shippingAddress: String!
-    payment: PaymentInfo!
-    orderDate: String!
-    updatedAt: String!
+    orderId: String
+    buyer: Buyer
+    items: [Item]
+    totalAmount: Float
+    status: String
+    payment: Payment
+    createdAt: String
   }
 
   input BuyerInput {
-    id: ID
-    name: String!
-    email: String!
-    phoneNumber: String!
+    buyerId: String!
+    name: String
+    email: String
+    phone: String
+    address: String
   }
 
-  input ProductInput {
-    productId: ID!
-    name: String!
-    quantity: Int!
-    price: Float!
+  input ItemInput {
+    productId: String
+    type: String
+    quantity: Int
   }
 
   input PaymentInput {
-    mode: String!
-    status: String!
-    transactionId: String
-  }
-
-  input CreateOrderInput {
-    orderId: String!
-    buyer: BuyerInput!
-    products: [ProductInput!]!
-    totalAmount: Float!
-    shippingAddress: String!
-    payment: PaymentInput!
+    method: String
+    status: String
   }
 
   type Query {
-    getOrders: [Order!]!
-    getOrder(orderId: String!): Order
+    orders: [Order]
   }
 
   type Mutation {
-    createOrder(input: CreateOrderInput!): Order!
-    updateOrderStatus(orderId: String!, status: String!): Order!
+    createOrder(buyerData: BuyerInput!, items: [ItemInput!]!, paymentData: PaymentInput!): Order
+
+    updateOrder(orderId: String!, address: String, phone: String): Order
+
     deleteOrder(orderId: String!): Order
   }
 `;

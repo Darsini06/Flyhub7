@@ -2,21 +2,22 @@ import { gql } from "apollo-server-express";
 
 export const userTypeDefs = gql`
   type User {
-    id: ID!
-    name: String!
-    email: String!
-    phoneNo:String!
-    address:[String!]
+
+    buyerId: String
+    name: String
+    email: String
     token: String
   }
 
-  type Query {
+  extend type Query {
     users: [User]
     user(id: ID!): User
   }
 
-  type Mutation {
+  extend type Mutation {
     signup(name: String!, email: String!, password: String!): User
     login(email: String!, password: String!): User
+   updateUser(buyerId: String!, name: String, email: String, password: String): User
+    deleteUser(buyerId: String!): String
   }
 `;

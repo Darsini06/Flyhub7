@@ -22,7 +22,7 @@ function HirePilotsDashboard() {
         query = `
           query {
             hirePilots {
-              id
+
               pilotId
               pilotName
               pilotCompany
@@ -57,7 +57,7 @@ function HirePilotsDashboard() {
         query = `
           query {
             pendingHirePilots {
-              id
+
               pilotId
               pilotName
               pilotCompany
@@ -92,7 +92,7 @@ function HirePilotsDashboard() {
         query = `
           query {
             approvedHirePilots {
-              id
+
               pilotId
               pilotName
               pilotCompany
@@ -127,7 +127,7 @@ function HirePilotsDashboard() {
         query = `
           query {
             rejectedHirePilots {
-              id
+
               pilotId
               pilotName
               pilotCompany

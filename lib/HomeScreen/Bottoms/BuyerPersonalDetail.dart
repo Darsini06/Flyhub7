@@ -44,7 +44,7 @@ class _PersonalInformationPageState extends State<PersonalInformationPage> {
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final pickedImage =
-    await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+        await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
 
     if (pickedImage != null) {
       setState(() {
@@ -92,10 +92,12 @@ class _PersonalInformationPageState extends State<PersonalInformationPage> {
                   CircleAvatar(
                     radius: 55,
                     backgroundColor: Colors.grey[300],
-                    backgroundImage:
-                    _profileImage != null ? FileImage(_profileImage!) : null,
+                    backgroundImage: _profileImage != null
+                        ? FileImage(_profileImage!)
+                        : null,
                     child: _profileImage == null
-                        ? const Icon(Icons.person, size: 50, color: Colors.white)
+                        ? const Icon(Icons.person,
+                            size: 50, color: Colors.white)
                         : null,
                   ),
                   Positioned(
@@ -127,7 +129,7 @@ class _PersonalInformationPageState extends State<PersonalInformationPage> {
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) =>
-                value == null || value.isEmpty ? 'Enter your name' : null,
+                    value == null || value.isEmpty ? 'Enter your name' : null,
               ),
               const SizedBox(height: 15),
 
@@ -157,8 +159,8 @@ class _PersonalInformationPageState extends State<PersonalInformationPage> {
                 validator: (value) => value == null || value.isEmpty
                     ? 'Enter phone number'
                     : (value.length != 10
-                    ? 'Enter a valid 10-digit number'
-                    : null),
+                        ? 'Enter a valid 10-digit number'
+                        : null),
               ),
               const SizedBox(height: 15),
 
@@ -167,11 +169,13 @@ class _PersonalInformationPageState extends State<PersonalInformationPage> {
                 controller: _locationController,
                 decoration: InputDecoration(
                   labelText: "Location",
-                  prefixIcon: Icon(Icons.location_on_outlined, color: primaryColor),
+                  prefixIcon:
+                      Icon(Icons.location_on_outlined, color: primaryColor),
                   border: const OutlineInputBorder(),
                 ),
-                validator: (value) =>
-                value == null || value.isEmpty ? 'Enter your location' : null,
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Enter your location'
+                    : null,
               ),
               const SizedBox(height: 25),
 
