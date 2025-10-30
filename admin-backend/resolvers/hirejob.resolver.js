@@ -40,7 +40,7 @@ export const jobResolvers = {
 
     updateStatus: async (_, { jobId, status }) => {
           try {
-            const updated = await Job.findOneAndUpdate(
+            const updated = await HireJob.findOneAndUpdate(
               { jobId },
               { status },
               { new: true }
@@ -52,7 +52,7 @@ export const jobResolvers = {
               await sendSellerStatusMail({
                 to: seller.email,
                 productType: "jobs",
-                productName: updated.name,
+                productName: updated.jobName,
                 status,
               });
             }

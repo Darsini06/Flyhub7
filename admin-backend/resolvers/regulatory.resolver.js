@@ -1,4 +1,4 @@
-import Regulatory from "../models/regulatory.js"; // default import
+import {Regulatory} from "../models/regulatory.js"; // default import
 
 export const regulatoryResolvers = {
   Query: {

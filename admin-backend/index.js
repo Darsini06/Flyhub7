@@ -36,7 +36,9 @@ import rentalBookingResolvers from "./resolvers/Buyer_booking_Pilot_rental.resol
 import dronerentalBookingTypeDefs from "./schema/Buyer_booking_Drone_rental.schema.js";
 import droneRentalBookingResolvers from "./resolvers/Buyer_booking_Drone_rental.resolver.js";
 // ========================================================
-
+// Import regulatory schema + resolvers
+//import { regulatoryResolvers } from "./resolvers/regulatory.resolver.js";
+//import { regulatoryTypeDefs } from "./schema/regulatory.schema.js";
 const PORT = process.env.PORT || 5001;
 
 // ================== Start Server ==================
@@ -73,6 +75,7 @@ const startServer = async () => {
         returnTypeDefs,
         rentalBookingTypeDefs,
         dronerentalBookingTypeDefs,
+
       ],
       resolvers: [
         userResolvers,
@@ -88,6 +91,7 @@ const startServer = async () => {
         returnResolvers,
         rentalBookingResolvers,
         droneRentalBookingResolvers,
+
       ],
       uploads: false,
     });
